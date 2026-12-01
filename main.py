@@ -3,6 +3,7 @@ import os
 import json
 import time
 from datetime import datetime, date, timezone
+from zoneinfo import ZoneInfo
 import requests
 import yfinance as yf
 import pandas as pd
@@ -541,8 +542,8 @@ def calc_sector_rrg_states(close_df):
     return sector_states
 
 
-def build_macro_header(close_df, raw_vix, raw_vix3m, trade_date, sector_states):
-    """頂部大市濾網（SPY / RSP / VIX / VIX3M + 今日領先板塊速覽）"""
+def build_macro_header(close_df, raw_vix, raw_vix3m, trade_date, sector_states, intraday_meta):
+    """頂部大市濾網（SPY / RSP / VIX / VIX3M + 今日領先板塊速覽 + 盤中標示）"""
     spy_s = close_df[BENCHMARK].dropna()
     spy_sma200 = float(spy_s.rolling(200).mean().iloc[-1])
     spy_sma50 = float(spy_s.rolling(50).mean().iloc[-1])
@@ -595,18 +596,29 @@ def build_macro_header(close_df, raw_vix, raw_vix3m, trade_date, sector_states):
     else:
         sector_line = "\n🔥 **領先板塊**：暫無（資金高度防守）"
 
+    if intraday_meta.get('is_intraday_bar'):
+        title_line = f"### ⚡ 美股盤中環境濾網｜{trade_date}（紐約 {intraday_meta['ny_time']}）"
+        intraday_note = (
+            f"\n-# 📊 已按 {intraday_meta['vol_progress_pct']}% 進度換算全日預估量"
+            f"（盤中僅供參考，唔會覆寫正式收市歷史排名）"
+        )
+    else:
+        title_line = f"### 📡 美股環境濾網｜{trade_date}"
+        intraday_note = ""
+
     header = (
-        f"### 📡 美股環境濾網｜{trade_date}\n"
+        f"{title_line}\n"
         f"{spy_emoji} **SPY** · {spy_state}"
         f"{rsp_line}"
         f"{vix_line}"
         f"{sector_line}"
+        f"{intraday_note}"
     )
     return header, is_bull
 
 
 # ==========================================
-# 6. Minervini 趨勢篩選、止跌濾網、真縮量 VCP、RS Line 創高與板塊領跑評分
+# 6. Minervini 趨勢篩選、盤中預估量、止跌濾網、真縮量 VCP 與真龍頭評分
 # ==========================================
 def run_stock_screener():
     universe, ticker_sector_map = fetch_us_stock_universe()
@@ -625,14 +637,38 @@ def run_stock_screener():
     close_df = close_raw.reindex(spy_dates).ffill(limit=2)
     high_df = high_raw.reindex(spy_dates).ffill(limit=2)
     low_df = low_raw.reindex(spy_dates).ffill(limit=2)
-    vol_df = vol_raw.reindex(spy_dates).fillna(0.0)
+    vol_df = vol_raw.reindex(spy_dates).fillna(0.0).astype(float)
 
     if len(close_df) < 210:
         raise ValueError(f"❌ SPY 數據不足 210 個交易日（目前僅 {len(close_df)} 筆）。")
 
+    # 盤中自動偵測與全日預估量換算（按美股 U 型成交量曲線，休市日唔會誤乘）
+    ny_now = datetime.now(ZoneInfo("America/New_York"))
+    ny_min = ny_now.hour * 60 + ny_now.minute
+    is_intraday_bar = (
+        ny_now.weekday() < 5
+        and (9 * 60 + 30) <= ny_min < (16 * 60)
+        and spy_dates[-1].date() == ny_now.date()
+    )
+    vol_progress_pct = None
+    if is_intraday_bar:
+        elapsed_frac = max((ny_min - (9 * 60 + 30)) / 390.0, 0.08)
+        vol_progress = min(elapsed_frac ** 0.78, 1.0)
+        vol_df.iloc[-1] = vol_df.iloc[-1] / vol_progress
+        vol_progress_pct = int(round(vol_progress * 100))
+        print(f"⚡ 盤中模式（紐約 {ny_now.strftime('%H:%M %Z')}）：已按 {vol_progress_pct}% 進度換算全日預估量")
+
+    intraday_meta = {
+        'is_intraday_bar': is_intraday_bar,
+        'ny_time': ny_now.strftime('%H:%M %Z'),
+        'vol_progress_pct': vol_progress_pct
+    }
+
     trade_date = spy_dates[-1].strftime('%Y-%m-%d')
     sector_states = calc_sector_rrg_states(close_df)
-    macro_header, is_bull = build_macro_header(close_df, raw_vix, raw_vix3m, trade_date, sector_states)
+    macro_header, is_bull = build_macro_header(
+        close_df, raw_vix, raw_vix3m, trade_date, sector_states, intraday_meta
+    )
 
     # 計算全體股票池多週期回報與 20 日波幅（IBD 風格權重：1M 25% + 3M 35% + 6M 25% + 9M 15%）
     daily_ret = close_df.pct_change(1, fill_method=None)
@@ -946,11 +982,11 @@ def run_stock_screener():
         'buy_cnt': int((df_all['bucket'] == 'buy').sum()) if not df_all.empty else 0,
         'watch_cnt': int((df_all['bucket'] == 'watch').sum()) if not df_all.empty else 0,
     }
-    return buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats
+    return buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, intraday_meta
 
 
 # ==========================================
-# 7. 手機精簡卡片排版（含 TradingView 超連結與真龍頭副行）與 Discord 推送
+# 7. 手機精簡卡片排版（含 TradingView 超連結、真龍頭副行與盤中標記）與 Discord 推送
 # ==========================================
 def format_tv_link(ticker):
     """將美股代號轉成 TradingView 直開 K 線圖超連結（自動修正 BRK-B 類符號）"""
@@ -958,10 +994,11 @@ def format_tv_link(ticker):
     return f"[**{ticker}**](https://www.tradingview.com/chart/?symbol={tv_symbol})"
 
 
-def format_stock_cards(df, prev_history, trade_date, is_buy_list=True):
+def format_stock_cards(df, prev_history, trade_date, is_buy_list=True, is_intraday=False):
     if df.empty:
         return "-# 今日暫無符合嚴格趨勢與買點條件嘅個股，建議保留現金耐心等待。"
 
+    vol_label = "預估量" if is_intraday else "量比"
     cards = []
     for idx, row in df.iterrows():
         rank = idx + 1
@@ -1009,7 +1046,7 @@ def format_stock_cards(df, prev_history, trade_date, is_buy_list=True):
         else:
             line_3 = (
                 f"-#  {row['setup_tag']} · EMA21 {row['ext_ema21']:+.1f}% · "
-                f"年高 -{row['dist_high']:.1f}% · 量比 {row['rel_vol']:.1f}x"
+                f"年高 -{row['dist_high']:.1f}% · {vol_label} {row['rel_vol']:.1f}x"
             )
 
         line_4 = (
@@ -1040,10 +1077,14 @@ def send_single_embed(webhook_url, embed, label):
             raise RuntimeError(f"❌ [{label}] 發送失敗，狀態碼：{resp.status_code}, 回應：{resp.text}")
 
 
-def send_to_discord(buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, prev_history):
+def send_to_discord(
+    buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, prev_history, intraday_meta
+):
     webhook_url = os.environ.get('DISCORD_WEBHOOK_URL', '').strip()
     if not webhook_url:
         raise RuntimeError("❌ 錯誤：未設定 DISCORD_WEBHOOK_URL 環境變數。")
+
+    is_intraday = bool(intraday_meta.get('is_intraday_bar'))
 
     funnel_block = (
         f"### 🔍 強勢個股漏斗統計\n"
@@ -1053,36 +1094,51 @@ def send_to_discord(buy_df, watch_df, macro_header, is_bull, trade_date, funnel_
     if not is_bull:
         funnel_block += "\n-# ⚠️ SPY 跌破 200MA 空頭警戒：下方單股建議倉位已自動減半"
 
-    buy_cards = format_stock_cards(buy_df, prev_history, trade_date, is_buy_list=True)
-    watch_cards = format_stock_cards(watch_df, prev_history, trade_date, is_buy_list=False)
+    buy_cards = format_stock_cards(buy_df, prev_history, trade_date, is_buy_list=True, is_intraday=is_intraday)
+    watch_cards = format_stock_cards(watch_df, prev_history, trade_date, is_buy_list=False, is_intraday=is_intraday)
     now_iso = datetime.now(timezone.utc).isoformat()
+
+    if is_intraday:
+        title_1 = f"⚡ [盤中 1/2] 美股強勢個股買入推薦 Top {len(buy_df)}"
+        title_2 = f"⚡ [盤中 2/2] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
+        color_1 = 1752220   # 青藍色：一眼區分盤中即時與正式收市報告
+        footer_text = (
+            f"⚡盤中即時({intraday_meta['ny_time']}) • 已按{intraday_meta['vol_progress_pct']}%進度換算預估量 • "
+            f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
+        )
+    else:
+        title_1 = f"🎯 [1/2] 美股強勢個股買入推薦 Top {len(buy_df)}"
+        title_2 = f"⚠️ [2/2] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
+        color_1 = 3066993   # 綠色：正式收市定稿
+        footer_text = (
+            f"美股數據日：{trade_date} • RS線創高+跑贏板塊+真縮量VCP • "
+            f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
+        )
 
     embeds = [
         (
             "Embed 1/2 優先買入推薦",
             {
-                "title": f"🎯 [1/2] 美股強勢個股買入推薦 Top {len(buy_df)}",
+                "title": title_1,
                 "description": (
                     f"{macro_header}\n\n"
                     f"{funnel_block}\n\n"
                     f"### 🟢 優先買點排名（RS創高 / 板塊龍頭 / VCP共振）\n"
                     f"{buy_cards}"
                 ),
-                "color": 3066993
+                "color": color_1
             }
         ),
         (
             "Embed 2/2 觀察與防追高名單",
             {
-                "title": f"⚠️ [2/2] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）",
+                "title": title_2,
                 "description": (
                     f"-# 以下個股 RS 評分極高但已偏離 EMA21 超過 {BUY_ZONE_MAX_EXT:g}% 或處於放量下跌／破線觀察，建議等企穩先買\n\n"
                     f"{watch_cards}"
                 ),
                 "color": 15844367,
-                "footer": {
-                    "text": f"美股數據日：{trade_date} • RS線創高+跑贏板塊+真縮量VCP • 1%風險定倉({ATR_MULTIPLIER:g}xATR)"
-                },
+                "footer": {"text": footer_text},
                 "timestamp": now_iso
             }
         )
@@ -1099,6 +1155,13 @@ def send_to_discord(buy_df, watch_df, macro_header, is_bull, trade_date, funnel_
 # ==========================================
 if __name__ == "__main__":
     prev_history = load_previous_history()
-    buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats = run_stock_screener()
-    send_to_discord(buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, prev_history)
-    save_current_history(buy_df, watch_df, trade_date)
+    buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, intraday_meta = run_stock_screener()
+    send_to_discord(
+        buy_df, watch_df, macro_header, is_bull, trade_date, funnel_stats, prev_history, intraday_meta
+    )
+
+    is_intraday_env = os.environ.get('IS_INTRADAY_RUN', 'false').lower() == 'true'
+    if not is_intraday_env and not intraday_meta.get('is_intraday_bar'):
+        save_current_history(buy_df, watch_df, trade_date)
+    else:
+        print("⚡ 盤中模式：已略過寫入 stock_history.json，保留正式收市排名紀錄。")
