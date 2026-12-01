@@ -1,19 +1,107 @@
 {
-  "BRK-B": {
+  "AIZ": {
     "records": [
       {
-        "date": "2026-11-27",
+        "date": "2026-11-30",
         "rank": 1,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "MAR": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 2,
+        "bucket": "buy",
+        "rs": 92
+      }
+    ]
+  },
+  "DIS": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 3,
         "bucket": "buy",
         "rs": 94
       }
     ]
   },
-  "TRV": {
+  "EG": {
     "records": [
       {
         "date": "2026-11-27",
-        "rank": 2,
+        "rank": 6,
+        "bucket": "buy",
+        "rs": 98
+      },
+      {
+        "date": "2026-11-30",
+        "rank": 4,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "VLTO": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 5,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "PG": {
+    "records": [
+      {
+        "date": "2026-11-27",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 96
+      },
+      {
+        "date": "2026-11-30",
+        "rank": 6,
+        "bucket": "buy",
+        "rs": 97
+      }
+    ]
+  },
+  "ADP": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 7,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "LH": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 8,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "ALLE": {
+    "records": [
+      {
+        "date": "2026-11-27",
+        "rank": 9,
+        "bucket": "buy",
+        "rs": 97
+      },
+      {
+        "date": "2026-11-30",
+        "rank": 9,
         "bucket": "buy",
         "rs": 97
       }
@@ -26,16 +114,58 @@
         "rank": 3,
         "bucket": "buy",
         "rs": 94
+      },
+      {
+        "date": "2026-11-30",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 92
       }
     ]
   },
-  "WRB": {
+  "PTC": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 1,
+        "bucket": "watch",
+        "rs": 99
+      }
+    ]
+  },
+  "MRNA": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 2,
+        "bucket": "watch",
+        "rs": 99
+      }
+    ]
+  },
+  "RSG": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 3,
+        "bucket": "watch",
+        "rs": 97
+      }
+    ]
+  },
+  "TRV": {
     "records": [
       {
         "date": "2026-11-27",
-        "rank": 4,
+        "rank": 2,
         "bucket": "buy",
-        "rs": 98
+        "rs": 97
+      },
+      {
+        "date": "2026-11-30",
+        "rank": 4,
+        "bucket": "watch",
+        "rs": 97
       }
     ]
   },
@@ -46,66 +176,62 @@
         "rank": 5,
         "bucket": "buy",
         "rs": 97
-      }
-    ]
-  },
-  "EG": {
-    "records": [
+      },
       {
-        "date": "2026-11-27",
-        "rank": 6,
-        "bucket": "buy",
-        "rs": 98
-      }
-    ]
-  },
-  "V": {
-    "records": [
-      {
-        "date": "2026-11-27",
-        "rank": 7,
-        "bucket": "buy",
-        "rs": 91
-      }
-    ]
-  },
-  "MET": {
-    "records": [
-      {
-        "date": "2026-11-27",
-        "rank": 8,
-        "bucket": "buy",
-        "rs": 87
-      }
-    ]
-  },
-  "ALLE": {
-    "records": [
-      {
-        "date": "2026-11-27",
-        "rank": 9,
-        "bucket": "buy",
-        "rs": 97
-      }
-    ]
-  },
-  "PG": {
-    "records": [
-      {
-        "date": "2026-11-27",
-        "rank": 10,
-        "bucket": "buy",
+        "date": "2026-11-30",
+        "rank": 5,
+        "bucket": "watch",
         "rs": 96
       }
     ]
   },
-  "HAS": {
+  "KO": {
     "records": [
       {
-        "date": "2026-11-27",
-        "rank": 1,
+        "date": "2026-11-30",
+        "rank": 6,
         "bucket": "watch",
-        "rs": 86
+        "rs": 96
+      }
+    ]
+  },
+  "CB": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 7,
+        "bucket": "watch",
+        "rs": 93
+      }
+    ]
+  },
+  "CINF": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 8,
+        "bucket": "watch",
+        "rs": 93
+      }
+    ]
+  },
+  "WELL": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 9,
+        "bucket": "watch",
+        "rs": 92
+      }
+    ]
+  },
+  "ABBV": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 10,
+        "bucket": "watch",
+        "rs": 94
       }
     ]
   }
