@@ -2,14 +2,20 @@ name: Daily Strong US Stock Screener
 
 on:
   schedule:
-    # 1. 美股夏令收市定稿（20:45 UTC = 16:45 EDT = 04:45 HKT，由下方 dst 閘門精準放行）
+    # 1. 美股夏令盤中即時（15:05 UTC = 11:05 EDT = 23:05 HKT，開市 95 分鐘後）
+    - cron: '5 15 * * 1-5'
+
+    # 2. 美股冬令盤中即時（16:05 UTC = 11:05 EST = 00:05 HKT，開市 95 分鐘後）
+    - cron: '5 16 * * 1-5'
+
+    # 3. 美股夏令收市定稿（20:45 UTC = 16:45 EDT = 04:45 HKT）
     - cron: '45 20 * * 1-5'
 
-    # 2. 美股冬令收市定稿（21:45 UTC = 16:45 EST = 05:45 HKT，由下方 dst 閘門精準放行）
+    # 4. 美股冬令收市定稿（21:45 UTC = 16:45 EST = 05:45 HKT）
     - cron: '45 21 * * 1-5'
 
-    # 3. 港澳傍晚 18:00 覆盤（對應美股週一至五收市，全年免改；如嫌整點排隊耐可改 '5 10 * * 2-6'）
-    - cron: '0 10 * * 2-6'
+    # 5. 港澳星期一至五傍晚 18:05 盤前覆盤（全年免改，避開 18:00 整點排隊）
+    - cron: '5 10 * * 1-5'
 
   workflow_dispatch:
 
@@ -25,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check NY Timezone Gate (Auto DST)
+      - name: Check NY Timezone Gate (Auto DST + Intraday)
         id: time_gate
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -42,19 +48,34 @@ jobs:
           is_dst = bool(ny_now.dst())
 
           should_run = False
+          is_intraday = False
+
           if event_name != "schedule":
               should_run = True
-          elif schedule == "0 10 * * 2-6":
+              ny_min = ny_now.hour * 60 + ny_now.minute
+              if ny_now.weekday() < 5 and (9 * 60 + 30) <= ny_min < (16 * 60):
+                  is_intraday = True
+          elif schedule == "5 10 * * 1-5":
               should_run = True
+          elif schedule == "5 15 * * 1-5" and is_dst:
+              should_run = True
+              is_intraday = True
+          elif schedule == "5 16 * * 1-5" and not is_dst:
+              should_run = True
+              is_intraday = True
           elif schedule == "45 20 * * 1-5" and is_dst:
               should_run = True
           elif schedule == "45 21 * * 1-5" and not is_dst:
               should_run = True
 
           mode = "夏令 EDT" if is_dst else "冬令 EST"
-          print(f"NY Time: {ny_now.strftime('%Y-%m-%d %H:%M %Z')} ({mode}) | Cron: {schedule} | should_run={should_run}")
+          print(
+              f"NY Time: {ny_now.strftime('%Y-%m-%d %H:%M %Z')} ({mode}) | "
+              f"Cron: {schedule} | should_run={should_run} | is_intraday={is_intraday}"
+          )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
               f.write(f"should_run={'true' if should_run else 'false'}\n")
+              f.write(f"is_intraday={'true' if is_intraday else 'false'}\n")
           EOF
 
       - name: Checkout Repository
@@ -78,10 +99,11 @@ jobs:
         if: steps.time_gate.outputs.should_run == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          IS_INTRADAY_RUN: ${{ steps.time_gate.outputs.is_intraday }}
         run: python main.py
 
       - name: Commit and Push stock_history.json
-        if: steps.time_gate.outputs.should_run == 'true'
+        if: steps.time_gate.outputs.should_run == 'true' && steps.time_gate.outputs.is_intraday != 'true'
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
