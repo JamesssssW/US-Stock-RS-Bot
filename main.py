@@ -18,9 +18,14 @@ VIX_TICKER = '^VIX'
 VIX3M_TICKER = '^VIX3M'
 HISTORY_FILE = 'stock_history.json'
 
+# 下載防限流參數（適配約 1,100 檔黃金甜區規模）
+DOWNLOAD_BATCH_SIZE = 50          # 每批下載 50 檔
+DOWNLOAD_BATCH_SLEEP = 1.0        # 每批間隔休眠秒數（如遇限流可調高至 1.2–1.5）
+MAX_RETRY_MISSING = 60            # 失敗標的單線程補抓上限
+
 # 基礎篩選門檻
 MIN_PRICE = 10.0                  # 最低股價（過濾仙股）
-MIN_AVG_DOLLAR_VOL = 30_000_000   # 20 日均成交額至少 3,000 萬美元（兼顧中型熱門主題股 VCP 縮量期）
+MIN_AVG_DOLLAR_VOL = 30_000_000   # 20 日均成交額至少 3,000 萬美元（兼顧中型成長股 VCP 縮量期）
 MIN_RS_RATING = 80                # 只推薦全市場 RS 80 分以上強勢股
 MAX_DIST_52W_HIGH_PCT = 20.0      # 距離 52 週高點唔超過 20%
 MIN_ABOVE_52W_LOW_PCT = 25.0      # 較 52 週低點已反彈至少 25%
@@ -83,10 +88,10 @@ QUADRANT_META = {
 }
 
 # ==========================================
-# 2. 自訂 10 大熱門主題補充股池：ticker -> (中文主題標籤, 對應板塊ETF)
+# 2. 自訂 15 大熱門主題補充股池：ticker -> (中文主題標籤, 對應板塊ETF)
 # ==========================================
 CUSTOM_THEMATIC_STOCKS = {
-    # --- 熱門 AI 算力與晶片 ---
+    # --- 1. 熱門 AI 算力與晶片 ---
     'NVDA': ('熱門AI', 'XLK'),
     'AVGO': ('熱門AI', 'XLK'),
     'TSM':  ('熱門AI', 'XLK'),
@@ -104,7 +109,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'CRWV': ('熱門AI', 'XLK'),
     'IONQ': ('量子AI', 'XLK'),
 
-    # --- AI 電力與核電基建 ---
+    # --- 2. AI 電力與核電基建 ---
     'CEG':  ('AI核電', 'XLU'),
     'VST':  ('AI電力', 'XLU'),
     'TLN':  ('AI電力', 'XLU'),
@@ -112,7 +117,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'SMR':  ('AI核電', 'XLU'),
     'GEV':  ('AI電力', 'XLI'),
 
-    # --- 光通信與高速互連 ---
+    # --- 3. 光通信與高速互連 ---
     'COHR': ('光通信', 'XLK'),
     'LITE': ('光通信', 'XLK'),
     'AAOI': ('光通信', 'XLK'),
@@ -122,7 +127,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'ANET': ('光通信', 'XLK'),
     'CLS':  ('光通信', 'XLK'),
 
-    # --- 數據中心、液冷與電氣基建 ---
+    # --- 4. 數據中心、液冷與電氣基建 ---
     'VRT':  ('數據中心', 'XLI'),
     'MOD':  ('數據中心', 'XLI'),
     'EQIX': ('數據中心', 'XLRE'),
@@ -133,7 +138,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'PWR':  ('數據中心', 'XLI'),
     'FIX':  ('數據中心', 'XLI'),
 
-    # --- 軟件、雲端與網絡安全 ---
+    # --- 5. 軟件、雲端與網絡安全 ---
     'SNOW': ('軟件雲端', 'XLK'),
     'NET':  ('軟件雲端', 'XLK'),
     'DDOG': ('軟件雲端', 'XLK'),
@@ -156,7 +161,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'SPOT': ('軟件串流', 'XLC'),
     'DUOL': ('軟件AI',   'XLY'),
 
-    # --- 醫療設備、AI醫療與健康服務 ---
+    # --- 6. 醫療設備、AI醫療與健康服務 ---
     'ISRG': ('醫療設備', 'XLV'),
     'BSX':  ('醫療設備', 'XLV'),
     'SYK':  ('醫療設備', 'XLV'),
@@ -174,7 +179,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'EW':   ('醫療設備', 'XLV'),
     'MDT':  ('醫療設備', 'XLV'),
 
-    # --- 製藥與生技 ---
+    # --- 7. 製藥與生技 ---
     'LLY':  ('製藥減肥', 'XLV'),
     'NVO':  ('製藥減肥', 'XLV'),
     'VKTX': ('生技減肥', 'XLV'),
@@ -192,7 +197,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'PCVX': ('生技製藥', 'XLV'),
     'AZN':  ('大型製藥', 'XLV'),
 
-    # --- 加密礦股與數位資產 ---
+    # --- 8. 加密礦股與數位資產 ---
     'IREN': ('加密礦股', 'XLK'),
     'CLSK': ('加密礦股', 'XLK'),
     'MARA': ('加密礦股', 'XLK'),
@@ -206,7 +211,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'COIN': ('加密交易', 'XLF'),
     'HOOD': ('加密券商', 'XLF'),
 
-    # --- 太空、衛星與無人機國防 ---
+    # --- 9. 太空、衛星與無人機國防 ---
     'RKLB': ('太空火箭', 'XLI'),
     'ASTS': ('太空衛星', 'XLC'),
     'LUNR': ('太空探索', 'XLI'),
@@ -221,7 +226,7 @@ CUSTOM_THEMATIC_STOCKS = {
     'HEI':  ('航天零件', 'XLI'),
     'TDG':  ('航天零件', 'XLI'),
 
-    # --- 防守必消、公用與穩健現金牛 ---
+    # --- 10. 防守必消、公用與穩健現金牛 ---
     'COST':  ('防守零售', 'XLP'),
     'WMT':   ('防守零售', 'XLP'),
     'PG':    ('防守必消', 'XLP'),
@@ -240,6 +245,66 @@ CUSTOM_THEMATIC_STOCKS = {
     'BRK-B': ('防守金融', 'XLF'),
     'PGR':   ('防守保險', 'XLF'),
     'CB':    ('防守保險', 'XLF'),
+
+    # --- 11. 貴金屬、銅與戰略資源（補齊 XLB 原材料盲區） ---
+    'NEM':  ('黃金礦業', 'XLB'),
+    'AEM':  ('黃金礦業', 'XLB'),
+    'WPM':  ('貴金屬',   'XLB'),
+    'FNV':  ('貴金屬',   'XLB'),
+    'AU':   ('黃金礦業', 'XLB'),
+    'PAAS': ('白銀礦業', 'XLB'),
+    'FCX':  ('銅礦資源', 'XLB'),
+    'SCCO': ('銅礦資源', 'XLB'),
+    'CCJ':  ('核電鈾礦', 'XLE'),
+    'UEC':  ('核電鈾礦', 'XLE'),
+    'MP':   ('稀土資源', 'XLB'),
+
+    # --- 12. 油氣基建與 LNG 能源（補齊 XLE 能源盲區） ---
+    'LNG':  ('天然氣LNG', 'XLE'),
+    'TPL':  ('油氣特許',  'XLE'),
+    'EQT':  ('天然氣',    'XLE'),
+    'TRGP': ('油氣管道',  'XLE'),
+    'AR':   ('天然氣',    'XLE'),
+    'FANG': ('頁岩油氣',  'XLE'),
+    'SLB':  ('油田服務',  'XLE'),
+    'FTI':  ('油田服務',  'XLE'),
+    'ET':   ('油氣管道',  'XLE'),
+
+    # --- 13. 金融科技與新世代高成長消費 ---
+    'SOFI': ('金融科技', 'XLF'),
+    'AFRM': ('金融科技', 'XLF'),
+    'NU':   ('金融科技', 'XLF'),
+    'TOST': ('金融科技', 'XLF'),
+    'UPST': ('金融科技', 'XLF'),
+    'XYZ':  ('金融科技', 'XLF'),
+    'CAVA': ('新消費',   'XLY'),
+    'ONON': ('新消費',   'XLY'),
+    'BROS': ('新消費',   'XLY'),
+    'WING': ('新消費',   'XLY'),
+    'CVNA': ('新消費',   'XLY'),
+    'BIRK': ('新消費',   'XLY'),
+
+    # --- 14. 實體 AI、工業機械人與低空飛行器 ---
+    'SYM':  ('工業機械人', 'XLI'),
+    'TER':  ('工業機械人', 'XLK'),
+    'CGNX': ('機器視覺',   'XLK'),
+    'PATH': ('AI自動化',   'XLK'),
+    'AUR':  ('自動駕駛',   'XLK'),
+    'MBLY': ('自動駕駛',   'XLY'),
+    'SERV': ('實體AI',     'XLI'),
+    'JOBY': ('低空eVTOL',  'XLI'),
+    'ACHR': ('低空eVTOL',  'XLI'),
+
+    # --- 15. 跨國高流動性 ADR 龍頭 ---
+    'MELI': ('拉美電商',   'XLY'),
+    'SE':   ('東南亞科技', 'XLC'),
+    'GRAB': ('東南亞科技', 'XLI'),
+    'ERJ':  ('跨國航天',   'XLI'),
+    'BABA': ('中概電商',   'XLY'),
+    'PDD':  ('中概電商',   'XLY'),
+    'FUTU': ('跨國券商',   'XLF'),
+    'TCOM': ('跨國旅遊',   'XLY'),
+    'STNE': ('拉美金融',   'XLF'),
 }
 
 
@@ -274,16 +339,17 @@ def map_sector_text_to_etf(raw_text):
 
 
 # ==========================================
-# 3. 動態獲取美股股票池 (S&P 500 + Nasdaq 100 + 自訂熱門主題池)
+# 3. 動態獲取美股股票池 (S&P 500 + S&P MidCap 400 + Nasdaq 100 + 自訂 15 大主題池)
 # ==========================================
 def fetch_us_stock_universe():
-    """從 Wikipedia 抓取 S&P 500 + Nasdaq 100 及行業，並無縫合併自訂熱門主題股池"""
+    """從 Wikipedia 抓取 S&P 500 + S&P 400 + Nasdaq 100 及行業，並無縫合併自訂熱門主題股池"""
     headers = {"User-Agent": "Mozilla/5.0 (compatible; StockRSBot/1.0)"}
     tickers_set = set()
     ticker_sector_map = {}
 
     sources = [
         ("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "Symbol"),
+        ("https://en.wikipedia.org/wiki/List_of_S%26P_400_companies", "Symbol"),
         ("https://en.wikipedia.org/wiki/Nasdaq-100", "Ticker"),
     ]
 
@@ -333,8 +399,8 @@ def fetch_us_stock_universe():
 
     universe = sorted(tickers_set)
     print(
-        f"✅ 成功載入美股監控池：共 {len(universe)} 檔"
-        f"（含 {len(CUSTOM_THEMATIC_STOCKS)} 檔熱門主題股｜已匹配行業 {len(ticker_sector_map)} 檔）"
+        f"✅ 成功載入美股黃金甜區監控池（S&P500+400+NDX100+主題）：共 {len(universe)} 檔"
+        f"（含 {len(CUSTOM_THEMATIC_STOCKS)} 檔精選主題股｜已匹配行業 {len(ticker_sector_map)} 檔）"
     )
     return universe, ticker_sector_map
 
@@ -378,10 +444,14 @@ def save_current_history(buy_df, watch_df, trade_date):
 
 
 # ==========================================
-# 5. 分批安全下載行情（防 SQLite 鎖死＋自動單線程補抓）
+# 5. 分批安全下載行情（防 SQLite 鎖死＋分段單線程補抓）
 # ==========================================
-def download_ohlcv_in_batches(ticker_list, batch_size=50):
-    """分批下載 1 年日線數據，限制並發防 SQLite database is locked，並自動補抓失敗標的"""
+def download_ohlcv_in_batches(
+    ticker_list,
+    batch_size=DOWNLOAD_BATCH_SIZE,
+    sleep_sec=DOWNLOAD_BATCH_SLEEP
+):
+    """分批下載 1 年日線數據，限制並發防 SQLite database is locked，並自動分段補抓失敗標的"""
     close_parts, high_parts, low_parts, vol_parts = [], [], [], []
 
     def _fetch_chunk(chunk, threads_opt):
@@ -423,7 +493,7 @@ def download_ohlcv_in_batches(ticker_list, batch_size=50):
             print(f"⚠️ 批次 {i // batch_size + 1} 下載異常：{e}")
 
         if i + batch_size < len(ticker_list):
-            time.sleep(0.8)
+            time.sleep(sleep_sec)
 
     close_df = _merge(close_parts)
     high_df = _merge(high_parts)
@@ -437,17 +507,19 @@ def download_ohlcv_in_batches(ticker_list, batch_size=50):
         t for t in ticker_list
         if t not in close_df.columns or close_df[t].dropna().empty
     ]
-    if missing_syms and len(missing_syms) <= 40:
-        print(f"🔄 正在單線程補抓 {len(missing_syms)} 檔下載失敗標的：{', '.join(missing_syms)}")
-        time.sleep(1.0)
-        try:
-            _fetch_chunk(missing_syms, threads_opt=False)
-            close_df = _merge(close_parts)
-            high_df = _merge(high_parts)
-            low_df = _merge(low_parts)
-            vol_df = _merge(vol_parts)
-        except Exception as e:
-            print(f"⚠️ 補抓失敗（已略過）：{e}")
+    if missing_syms and len(missing_syms) <= MAX_RETRY_MISSING:
+        print(f"🔄 正在單線程分段補抓 {len(missing_syms)} 檔下載失敗標的：{', '.join(missing_syms)}")
+        for j in range(0, len(missing_syms), 20):
+            retry_chunk = missing_syms[j:j + 20]
+            time.sleep(1.0)
+            try:
+                _fetch_chunk(retry_chunk, threads_opt=False)
+            except Exception as e:
+                print(f"⚠️ 補抓分段失敗（已略過）：{e}")
+        close_df = _merge(close_parts)
+        high_df = _merge(high_parts)
+        low_df = _merge(low_parts)
+        vol_df = _merge(vol_parts)
 
     return close_df, high_df, low_df, vol_df
 
@@ -625,7 +697,11 @@ def run_stock_screener():
     macro_tickers = [BENCHMARK, EQUAL_WEIGHT_BENCHMARK, VIX_TICKER, VIX3M_TICKER] + list(SECTOR_ETFS.keys())
     all_symbols = sorted(set(universe + macro_tickers))
 
-    close_raw, high_raw, low_raw, vol_raw = download_ohlcv_in_batches(all_symbols, batch_size=50)
+    close_raw, high_raw, low_raw, vol_raw = download_ohlcv_in_batches(
+        all_symbols,
+        batch_size=DOWNLOAD_BATCH_SIZE,
+        sleep_sec=DOWNLOAD_BATCH_SLEEP
+    )
 
     if BENCHMARK not in close_raw.columns or close_raw[BENCHMARK].dropna().empty:
         raise ValueError(f"❌ 無法取得基準 {BENCHMARK} 數據。")
@@ -1087,7 +1163,7 @@ def send_to_discord(
     is_intraday = bool(intraday_meta.get('is_intraday_bar'))
 
     funnel_block = (
-        f"### 🔍 強勢個股漏斗統計\n"
+        f"### 🔍 強勢個股漏斗統計（S&P500+400+NDX+15主題）\n"
         f"掃描 `{funnel_stats['universe_cnt']}` 檔 ➔ 多頭模板 `{funnel_stats['trend_cnt']}` 檔 ➔ "
         f"🎯買點區 `{funnel_stats['buy_cnt']}` 檔｜⚠️偏高／觀察 `{funnel_stats['watch_cnt']}` 檔"
     )
@@ -1103,16 +1179,16 @@ def send_to_discord(
         title_2 = f"⚡ [盤中 2/2] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
         color_1 = 1752220   # 青藍色：一眼區分盤中即時與正式收市報告
         footer_text = (
-            f"⚡盤中即時({intraday_meta['ny_time']}) • 已按{intraday_meta['vol_progress_pct']}%進度換算預估量 • "
-            f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
+            f"⚡盤中即時({intraday_meta['ny_time']}) • S&P500+400+NDX • "
+            f"已按{intraday_meta['vol_progress_pct']}%進度換算預估量 • 1%風險定倉({ATR_MULTIPLIER:g}xATR)"
         )
     else:
         title_1 = f"🎯 [1/2] 美股強勢個股買入推薦 Top {len(buy_df)}"
         title_2 = f"⚠️ [2/2] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
         color_1 = 3066993   # 綠色：正式收市定稿
         footer_text = (
-            f"美股數據日：{trade_date} • RS線創高+跑贏板塊+真縮量VCP • "
-            f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
+            f"美股數據日：{trade_date} • S&P500+400+NDX+15主題 • "
+            f"RS創高+跑贏板塊+真縮量VCP • 1%風險定倉({ATR_MULTIPLIER:g}xATR)"
         )
 
     embeds = [
