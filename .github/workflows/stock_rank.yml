@@ -2,20 +2,20 @@ name: Daily Strong US Stock Screener
 
 on:
   schedule:
-    # 1. 美股夏令盤中即時（15:05 UTC = 11:05 EDT = 23:05 HKT，開市 95 分鐘後）
-    - cron: '5 15 * * 1-5'
+    # 1. 美股夏令盤中即時（15:07 UTC = 11:07 EDT = 23:07 HKT，開市 97 分鐘後）
+    - cron: '7 15 * * 1-5'
 
-    # 2. 美股冬令盤中即時（16:05 UTC = 11:05 EST = 00:05 HKT，開市 95 分鐘後）
-    - cron: '5 16 * * 1-5'
+    # 2. 美股冬令盤中即時（16:07 UTC = 11:07 EST = 00:07 HKT，開市 97 分鐘後）
+    - cron: '7 16 * * 1-5'
 
-    # 3. 美股夏令收市定稿（20:45 UTC = 16:45 EDT = 04:45 HKT）
-    - cron: '45 20 * * 1-5'
+    # 3. 美股夏令收市定稿（20:47 UTC = 16:47 EDT = 04:47 HKT）
+    - cron: '47 20 * * 1-5'
 
-    # 4. 美股冬令收市定稿（21:45 UTC = 16:45 EST = 05:45 HKT）
-    - cron: '45 21 * * 1-5'
+    # 4. 美股冬令收市定稿（21:47 UTC = 16:47 EST = 05:47 HKT）
+    - cron: '47 21 * * 1-5'
 
-    # 5. 港澳星期一至五傍晚 18:05 盤前覆盤（全年免改，避開 18:00 整點排隊）
-    - cron: '5 10 * * 1-5'
+    # 5. 港澳星期一至五傍晚 18:07 盤前覆盤（全年免改，避開整點與 5 分鐘倍數排隊高峰）
+    - cron: '7 10 * * 1-5'
 
   workflow_dispatch:
 
@@ -55,17 +55,17 @@ jobs:
               ny_min = ny_now.hour * 60 + ny_now.minute
               if ny_now.weekday() < 5 and (9 * 60 + 30) <= ny_min < (16 * 60):
                   is_intraday = True
-          elif schedule == "5 10 * * 1-5":
+          elif schedule == "7 10 * * 1-5":
               should_run = True
-          elif schedule == "5 15 * * 1-5" and is_dst:
-              should_run = True
-              is_intraday = True
-          elif schedule == "5 16 * * 1-5" and not is_dst:
+          elif schedule == "7 15 * * 1-5" and is_dst:
               should_run = True
               is_intraday = True
-          elif schedule == "45 20 * * 1-5" and is_dst:
+          elif schedule == "7 16 * * 1-5" and not is_dst:
               should_run = True
-          elif schedule == "45 21 * * 1-5" and not is_dst:
+              is_intraday = True
+          elif schedule == "47 20 * * 1-5" and is_dst:
+              should_run = True
+          elif schedule == "47 21 * * 1-5" and not is_dst:
               should_run = True
 
           mode = "夏令 EDT" if is_dst else "冬令 EST"
