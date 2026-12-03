@@ -2,7 +2,7 @@ import io
 import os
 import json
 import time
-from datetime import datetime, date, timezone
+from datetime import datetime, date, timezone, timedelta
 from zoneinfo import ZoneInfo
 import requests
 import yfinance as yf
@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 
 # ==========================================
-# 1. 核心選股、買點型態、止跌濾網、真龍頭、潛伏起漲與風控參數
+# 1. 核心選股、RS 週期權重、買點型態、止跌濾網、真龍頭、潛伏起漲與風控參數
 # ==========================================
 BENCHMARK = 'SPY'
 EQUAL_WEIGHT_BENCHMARK = 'RSP'
@@ -18,19 +18,30 @@ VIX_TICKER = '^VIX'
 VIX3M_TICKER = '^VIX3M'
 HISTORY_FILE = 'stock_history.json'
 
-# 下載防限流參數（適配約 1,100 檔黃金甜區規模）
+# 下載防限流與回溯天數參數（465 日曆日 ≈ 15 個月，確保足 252 個交易日計 12M 回報）
+DOWNLOAD_LOOKBACK_DAYS = 465      # 用 start 日期精準抓約 15 個月，避免 yfinance 拒收非標準 '15mo'
 DOWNLOAD_BATCH_SIZE = 50          # 每批下載 50 檔
 DOWNLOAD_BATCH_SLEEP = 1.0        # 每批間隔休眠秒數（如遇限流可調高至 1.2–1.5）
 MAX_RETRY_MISSING = 60            # 失敗標的單線程補抓上限
 
-# 基礎篩選門檻（主榜 RS 80+ 強勢龍頭）
+# 經典 IBD 3M–12M RS 週期權重與 63 日波幅分母
+RS_WEIGHT_3M = 0.40               # 近 3 個月（63 交易日）超額回報權重 40%
+RS_WEIGHT_6M = 0.20               # 近 6 個月（126 交易日）超額回報權重 20%
+RS_WEIGHT_9M = 0.20               # 近 9 個月（189 交易日）超額回報權重 20%
+RS_WEIGHT_12M = 0.20              # 近 12 個月（252 交易日）超額回報權重 20%
+RS_VOL_WINDOW = 63                # 使用近 63 日（1 季）日回報標準差做風險調整
+RS_VOL_FLOOR_PCT = 1.2            # 波幅分母下限 1.2%（防低波公用股與併購橫盤股扭曲排名）
+
+# 基礎篩選與併購橫盤過濾門檻
 MIN_PRICE = 10.0                  # 最低股價（過濾仙股）
 MIN_AVG_DOLLAR_VOL = 30_000_000   # 20 日均成交額至少 3,000 萬美元（兼顧中型成長股 VCP 縮量期）
 MIN_RS_RATING = 80                # 主榜只推薦全市場 RS 80 分以上強勢股
 MAX_DIST_52W_HIGH_PCT = 20.0      # 距離 52 週高點唔超過 20%
 MIN_ABOVE_52W_LOW_PCT = 25.0      # 較 52 週低點已反彈至少 25%
+MA_FILTER_MIN_RANGE_10D_PCT = 0.7 # 近 10 日平均日振幅至少 0.7%（過濾併購死水橫盤股）
+MA_FILTER_MIN_ATR_PCT = 0.8       # 14 日 ATR 佔股價比例至少 0.8%
 
-# 潛伏起漲榜單參數（Embed 3/3：RS 60–79 剛轉強未過熱）
+# 潛伏起漲榜單參數（Embed 3/3：RS 60–79 剛轉強未過熱，且 SMA200 向上）
 EARLY_RS_MIN = 60                 # 潛伏名單最低 RS 評分
 EARLY_RS_MAX = 79                 # 潛伏名單最高 RS 評分（銜接主榜 80+）
 EARLY_BUY_MAX_EXT = 6.0           # 潛伏股買點乖離上限收緊至 +6%
@@ -413,7 +424,7 @@ def fetch_us_stock_universe():
 
 
 # ==========================================
-# 4. 歷史上榜紀錄處理（按美股交易日去重，追蹤新上榜與排名變化）
+# 4. 歷史上榜紀錄處理（按美股交易日去重，追蹤同榜升降與跨榜晉級）
 # ==========================================
 def load_previous_history():
     if os.path.exists(HISTORY_FILE):
@@ -456,20 +467,22 @@ def save_current_history(buy_df, watch_df, early_df, trade_date):
 
 
 # ==========================================
-# 5. 分批安全下載行情（防 SQLite 鎖死＋分段單線程補抓）
+# 5. 分批安全下載約 15 個月日線行情（防 SQLite 鎖死＋分段單線程補抓）
 # ==========================================
 def download_ohlcv_in_batches(
     ticker_list,
     batch_size=DOWNLOAD_BATCH_SIZE,
-    sleep_sec=DOWNLOAD_BATCH_SLEEP
+    sleep_sec=DOWNLOAD_BATCH_SLEEP,
+    lookback_days=DOWNLOAD_LOOKBACK_DAYS
 ):
-    """分批下載 1 年日線數據，限制並發防 SQLite database is locked，並自動分段補抓失敗標的"""
+    """分批下載約 15 個月日線數據（足夠計算 252 日 12M 回報），限制並發並自動分段補抓失敗標的"""
+    start_str = (date.today() - timedelta(days=lookback_days)).strftime('%Y-%m-%d')
     close_parts, high_parts, low_parts, vol_parts = [], [], [], []
 
     def _fetch_chunk(chunk, threads_opt):
         raw = yf.download(
             chunk,
-            period='1y',
+            start=start_str,
             progress=False,
             auto_adjust=True,
             threads=threads_opt
@@ -496,6 +509,7 @@ def download_ohlcv_in_batches(
         df.index = pd.to_datetime(df.index).tz_localize(None)
         return df.loc[:, ~df.columns.duplicated(keep='last')]
 
+    print(f"📅 行情起始日期：{start_str}（約 15 個月，支援經典 3M–12M RS 計算）")
     for i in range(0, len(ticker_list), batch_size):
         chunk = ticker_list[i:i + batch_size]
         print(f"正在下載第 {i + 1}–{min(i + batch_size, len(ticker_list))} 檔行情...")
@@ -702,7 +716,7 @@ def build_macro_header(close_df, raw_vix, raw_vix3m, trade_date, sector_states, 
 
 
 # ==========================================
-# 6. 趨勢篩選、盤中預估量、止跌濾網、真縮量 VCP、真龍頭與潛伏起漲評分
+# 6. 經典 IBD 3M–12M RS（63 日波幅）、防併購橫盤、趨勢止跌與三榜分流
 # ==========================================
 def run_stock_screener():
     universe, ticker_sector_map = fetch_us_stock_universe()
@@ -712,7 +726,8 @@ def run_stock_screener():
     close_raw, high_raw, low_raw, vol_raw = download_ohlcv_in_batches(
         all_symbols,
         batch_size=DOWNLOAD_BATCH_SIZE,
-        sleep_sec=DOWNLOAD_BATCH_SLEEP
+        sleep_sec=DOWNLOAD_BATCH_SLEEP,
+        lookback_days=DOWNLOAD_LOOKBACK_DAYS
     )
 
     if BENCHMARK not in close_raw.columns or close_raw[BENCHMARK].dropna().empty:
@@ -727,8 +742,8 @@ def run_stock_screener():
     low_df = low_raw.reindex(spy_dates).ffill(limit=2)
     vol_df = vol_raw.reindex(spy_dates).fillna(0.0).astype(float)
 
-    if len(close_df) < 210:
-        raise ValueError(f"❌ SPY 數據不足 210 個交易日（目前僅 {len(close_df)} 筆）。")
+    if len(close_df) < 253:
+        raise ValueError(f"❌ SPY 數據不足 253 個交易日（目前僅 {len(close_df)} 筆），無法計算完整 12M RS。")
 
     # 盤中自動偵測與全日預估量換算（按美股 U 型成交量曲線，休市日唔會誤乘）
     ny_now = datetime.now(ZoneInfo("America/New_York"))
@@ -758,37 +773,46 @@ def run_stock_screener():
         close_df, raw_vix, raw_vix3m, trade_date, sector_states, intraday_meta
     )
 
-    # 計算全體股票池多週期回報與 20 日波幅（IBD 風格權重：1M 25% + 3M 35% + 6M 25% + 9M 15%）
+    # 計算多週期回報與 63 日（1 季）日回報標準差（下限 1.2%）
     daily_ret = close_df.pct_change(1, fill_method=None)
-    vol_20d_daily = (daily_ret.rolling(20, min_periods=10).std().iloc[-1] * 100.0).clip(lower=0.5)
+    vol_63d_daily = (
+        daily_ret.rolling(RS_VOL_WINDOW, min_periods=30).std().iloc[-1] * 100.0
+    ).clip(lower=RS_VOL_FLOOR_PCT)
 
     r_1m = close_df.pct_change(21, fill_method=None).iloc[-1]
     r_3m = close_df.pct_change(63, fill_method=None).iloc[-1]
     r_6m = close_df.pct_change(126, fill_method=None).iloc[-1]
     r_9m = close_df.pct_change(189, fill_method=None).iloc[-1]
+    r_12m = close_df.pct_change(252, fill_method=None).iloc[-1]
 
     spy_1m = float(r_1m[BENCHMARK]) if pd.notna(r_1m[BENCHMARK]) else 0.0
     spy_3m = float(r_3m[BENCHMARK]) if pd.notna(r_3m[BENCHMARK]) else 0.0
     spy_6m = float(r_6m[BENCHMARK]) if pd.notna(r_6m[BENCHMARK]) else spy_3m
     spy_9m = float(r_9m[BENCHMARK]) if pd.notna(r_9m[BENCHMARK]) else spy_6m
+    spy_12m = float(r_12m[BENCHMARK]) if pd.notna(r_12m[BENCHMARK]) else spy_9m
 
-    # Step A：對全體有效股票計算 Risk-Adjusted RS，嚴格過濾 NaN / inf 後映射為 1–99 IBD 評分
+    # Step A：對全體有效股票計算經典 IBD 3M–12M 權重 ÷ 63 日波幅（下限 1.2%），映射為 1–99 評分
     raw_rs_map = {}
     for t in universe:
         if t not in close_df.columns or pd.isna(close_df[t].iloc[-1]):
             continue
         if pd.isna(r_3m.get(t)):
             continue
-        vol_val = vol_20d_daily.get(t)
+        vol_val = vol_63d_daily.get(t)
         if pd.isna(vol_val) or not np.isfinite(vol_val) or float(vol_val) <= 0:
             continue
 
-        e1m = float((r_1m[t] - spy_1m) * 100) if pd.notna(r_1m.get(t)) else 0.0
-        e3m = float((r_3m[t] - spy_3m) * 100) if pd.notna(r_3m.get(t)) else 0.0
-        e6m = float((r_6m[t] - spy_6m) * 100) if pd.notna(r_6m.get(t)) else e3m
-        e9m = float((r_9m[t] - spy_9m) * 100) if pd.notna(r_9m.get(t)) else e6m
+        e3m = float((r_3m[t] - spy_3m) * 100.0)
+        e6m = float((r_6m[t] - spy_6m) * 100.0) if pd.notna(r_6m.get(t)) else e3m
+        e9m = float((r_9m[t] - spy_9m) * 100.0) if pd.notna(r_9m.get(t)) else e6m
+        e12m = float((r_12m[t] - spy_12m) * 100.0) if pd.notna(r_12m.get(t)) else e9m
 
-        weighted_excess = (e1m * 0.25) + (e3m * 0.35) + (e6m * 0.25) + (e9m * 0.15)
+        weighted_excess = (
+            (e3m * RS_WEIGHT_3M)
+            + (e6m * RS_WEIGHT_6M)
+            + (e9m * RS_WEIGHT_9M)
+            + (e12m * RS_WEIGHT_12M)
+        )
         score = weighted_excess / float(vol_val)
         if np.isfinite(score):
             raw_rs_map[t] = score
@@ -807,8 +831,10 @@ def run_stock_screener():
         .to_dict()
     )
 
-    # Step B：逐檔執行趨勢模板、止跌濾網、真縮量 VCP、真龍頭與 RS 60–79 潛伏起漲分流
+    # Step B：逐檔執行趨勢模板、併購橫盤過濾、止跌濾網、真縮量 VCP、真龍頭與 RS 60–79 潛伏分流
     passed_candidates = []
+    ma_filtered_cnt = 0
+
     for t, raw_rs in rs_series.items():
         rs_rating = rs_rating_map.get(t, 1)
         if rs_rating < EARLY_RS_MIN:
@@ -857,6 +883,20 @@ def run_stock_screener():
             continue
 
         atr_14 = float(atr_val)
+        atr_pct = (atr_14 / price * 100.0) if price > 0 else 0.0
+
+        # 併購橫盤過濾（M&A Flatline Filter）：盤中自動用已完成日 K，避免半截 K 線誤殺
+        bar_range_pct = ((h - l) / c).replace([np.inf, -np.inf], np.nan)
+        completed_ranges = bar_range_pct.iloc[:-1] if (is_intraday_bar and len(bar_range_pct) > 25) else bar_range_pct
+        avg_range_10d_pct = float(completed_ranges.tail(10).mean() * 100.0) if not completed_ranges.tail(10).dropna().empty else 0.0
+        if (
+            not np.isfinite(avg_range_10d_pct)
+            or avg_range_10d_pct < MA_FILTER_MIN_RANGE_10D_PCT
+            or atr_pct < MA_FILTER_MIN_ATR_PCT
+        ):
+            ma_filtered_cnt += 1
+            continue
+
         stop_price = max(price - ATR_MULTIPLIER * atr_14, 0.0)
         stop_pct = ((price - stop_price) / price * 100.0) if price > 0 else 8.0
 
@@ -867,10 +907,9 @@ def run_stock_screener():
         rel_vol = float(v.iloc[-1] / avg_vol_20) if avg_vol_20 > 0 else 1.0
         vol_dry_ratio = float(avg_vol_5 / avg_vol_20) if avg_vol_20 > 0 else 1.0
 
-        # VCP 波幅收斂比（近 5 日平均振幅 ÷ 近 20 日平均振幅）
-        bar_range_pct = ((h - l) / c).replace([np.inf, -np.inf], np.nan)
-        range_5d = bar_range_pct.tail(5).mean()
-        range_20d = bar_range_pct.tail(20).mean()
+        # VCP 波幅收斂比（盤中同樣用已完成日 K 計算，防未收市半截振幅造成假 VCP）
+        range_5d = completed_ranges.tail(5).mean()
+        range_20d = completed_ranges.tail(20).mean()
         vcp_ratio = float(range_5d / range_20d) if pd.notna(range_5d) and pd.notna(range_20d) and range_20d > 0 else 1.0
 
         raw_chg = daily_ret[t].iloc[-1] if t in daily_ret.columns else np.nan
@@ -981,7 +1020,7 @@ def run_stock_screener():
                 tightness_score = max(0.0, 10.0 - abs(ext_ema21_pct - 2.0) * 1.2)
                 near_high_score = max(0.0, 10.0 - dist_high_pct * 0.5)
                 composite_score = (
-                    (rs_rating * 0.65)
+                    float(rs_rating)
                     + tightness_score
                     + near_high_score
                     + setup_bonus
@@ -997,17 +1036,20 @@ def run_stock_screener():
                     setup_tag = "⚠️乖離偏高(等回踩)"
                 else:
                     setup_tag = "⏳破EMA21觀察"
+                capped_raw_rs = min(max(float(raw_rs), -10.0), 15.0)
                 composite_score = (
                     float(rs_rating)
-                    + (float(raw_rs) * 0.5)
+                    + (capped_raw_rs * 0.5)
                     + (sector_bonus * 0.5)
                     + rs_line_bonus
                     + (sector_alpha_bonus * 0.5)
                 )
 
-        # 路徑 B：RS 60–79 潛伏起漲榜單（Embed 3/3 early：企穩 50/200MA + 1M 跑贏 SPY + 止跌買點區）
+        # 路徑 B：RS 60–79 潛伏起漲榜單（Embed 3/3 early：企穩 50/200MA 且 SMA200 向上 + 1M 跑贏 SPY）
         else:
             if not (price > sma50 and price > sma200):
+                continue
+            if sma200 < sma200_prev20:
                 continue
             if dist_high_pct > EARLY_MAX_DIST_HIGH_PCT or above_low_pct < MIN_ABOVE_52W_LOW_PCT:
                 continue
@@ -1036,7 +1078,7 @@ def run_stock_screener():
 
             momentum_lift = min(excess_1m_pct * 0.8, 12.0)
             composite_score = (
-                (rs_rating * 0.45)
+                (rs_rating * 0.55)
                 + momentum_lift
                 + setup_bonus
                 + sector_bonus
@@ -1068,6 +1110,9 @@ def run_stock_screener():
             'bucket': bucket,
             'composite_score': composite_score
         })
+
+    if ma_filtered_cnt > 0:
+        print(f"🧹 併購橫盤過濾：已剔除 {ma_filtered_cnt} 檔極低波幅／橫盤死水標的")
 
     df_all = pd.DataFrame(passed_candidates)
     if df_all.empty:
@@ -1119,17 +1164,52 @@ def run_stock_screener():
         'buy_cnt': int((df_all['bucket'] == 'buy').sum()) if not df_all.empty else 0,
         'watch_cnt': int((df_all['bucket'] == 'watch').sum()) if not df_all.empty else 0,
         'early_cnt': int((df_all['bucket'] == 'early').sum()) if not df_all.empty else 0,
+        'ma_filtered_cnt': ma_filtered_cnt,
     }
     return buy_df, watch_df, early_df, macro_header, is_bull, trade_date, funnel_stats, intraday_meta
 
 
 # ==========================================
-# 7. 手機精簡卡片排版與 Discord 三 Embed 推送
+# 7. 手機精簡卡片排版（含修正跨榜單晉級標記）與 Discord 三 Embed 推送
 # ==========================================
 def format_tv_link(ticker):
     """將美股代號轉成 TradingView 直開 K 線圖超連結（自動修正 BRK-B 類符號）"""
     tv_symbol = ticker.replace('-', '.')
     return f"[**{ticker}**](https://www.tradingview.com/chart/?symbol={tv_symbol})"
+
+
+def resolve_history_badge(past_recs, current_bucket, current_rank):
+    """精準區分同榜排名升降與跨榜晉級／轉移，避免潛伏升主買卻顯示 ▼ 誤導"""
+    if not past_recs:
+        return "🆕"
+
+    last_rec = past_recs[-1]
+    prev_bucket = last_rec.get('bucket')
+    prev_r = last_rec.get('rank')
+
+    if prev_bucket == current_bucket and prev_r is not None:
+        diff = int(prev_r) - current_rank
+        if diff > 0:
+            return f"▲{diff}"
+        if diff < 0:
+            return f"▼{abs(diff)}"
+        return "─"
+
+    if current_bucket == 'buy':
+        if prev_bucket == 'early':
+            return "⬆️晉級"
+        if prev_bucket == 'watch':
+            return "🎯回買區"
+    elif current_bucket == 'watch':
+        if prev_bucket == 'buy':
+            return "↗️轉觀察"
+        if prev_bucket == 'early':
+            return "⬆️轉觀察"
+    elif current_bucket == 'early':
+        if prev_bucket in ('buy', 'watch'):
+            return "↘️降潛伏"
+
+    return "🆕"
 
 
 def format_stock_cards(df, prev_history, trade_date, list_style='buy', is_intraday=False):
@@ -1143,17 +1223,7 @@ def format_stock_cards(df, prev_history, trade_date, list_style='buy', is_intrad
         t = row['ticker']
 
         past_recs = [r for r in prev_history.get(t, {}).get('records', []) if r.get('date') != trade_date]
-        if not past_recs or past_recs[-1].get('rank') is None:
-            badge_hist = "🆕"
-        else:
-            prev_r = int(past_recs[-1]['rank'])
-            diff = prev_r - rank
-            if diff > 0:
-                badge_hist = f"▲{diff}"
-            elif diff < 0:
-                badge_hist = f"▼{abs(diff)}"
-            else:
-                badge_hist = "─"
+        badge_hist = resolve_history_badge(past_recs, list_style, rank)
 
         if row.get('earnings_warn'):
             lead_emoji = "🚨"
@@ -1246,17 +1316,21 @@ def send_to_discord(
     now_iso = datetime.now(timezone.utc).isoformat()
 
     if is_intraday:
-        prefix = "⚡ [盤中 "
+        title_1 = f"⚡ [盤中 1/3] 美股強勢個股買入推薦 Top {len(buy_df)}（RS 80+）"
+        title_2 = f"⚡ [盤中 2/3] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
+        title_3 = f"⚡ [盤中 3/3] 潛伏起漲名單 Top {len(early_df)}（RS {EARLY_RS_MIN}–{EARLY_RS_MAX} · 剛轉強未過熱）"
         color_1 = 1752220   # 青藍色：盤中即時
         footer_text = (
-            f"⚡盤中即時({intraday_meta['ny_time']}) • 已按{intraday_meta['vol_progress_pct']}%進度換算預估量 • "
-            f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
+            f"⚡盤中即時({intraday_meta['ny_time']}) • 經典3M-12M RS(63日波幅) • "
+            f"已按{intraday_meta['vol_progress_pct']}%進度換算預估量 • 1%風險定倉({ATR_MULTIPLIER:g}xATR)"
         )
     else:
-        prefix = ""
+        title_1 = f"🎯 [1/3] 美股強勢個股買入推薦 Top {len(buy_df)}（RS 80+）"
+        title_2 = f"⚠️ [2/3] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）"
+        title_3 = f"🌱 [3/3] 潛伏起漲名單 Top {len(early_df)}（RS {EARLY_RS_MIN}–{EARLY_RS_MAX} · 剛轉強未過熱）"
         color_1 = 3066993   # 綠色：正式收市定稿
         footer_text = (
-            f"美股數據日：{trade_date} • RS80+強勢主榜 & RS{EARLY_RS_MIN}-{EARLY_RS_MAX}潛伏榜 • "
+            f"美股數據日：{trade_date} • 經典3M-12M RS(63日波幅≥{RS_VOL_FLOOR_PCT:g}%) • "
             f"1%風險定倉({ATR_MULTIPLIER:g}xATR)"
         )
 
@@ -1264,7 +1338,7 @@ def send_to_discord(
         (
             "Embed 1/3 優先買入推薦",
             {
-                "title": f"🎯 {prefix}1/3] 美股強勢個股買入推薦 Top {len(buy_df)}（RS 80+）",
+                "title": title_1,
                 "description": (
                     f"{macro_header}\n\n"
                     f"{funnel_block}\n\n"
@@ -1277,7 +1351,7 @@ def send_to_discord(
         (
             "Embed 2/3 強勢龍頭觀察名單",
             {
-                "title": f"⚠️ {prefix}2/3] 強勢龍頭觀察名單 Top {len(watch_df)}（乖離偏高 / 止跌觀察）",
+                "title": title_2,
                 "description": (
                     f"-# 以下個股 RS 80+ 但已偏離 EMA21 超過 {BUY_ZONE_MAX_EXT:g}% 或處於放量下跌／破線觀察，建議等企穩先買\n\n"
                     f"{watch_cards}"
@@ -1288,9 +1362,9 @@ def send_to_discord(
         (
             "Embed 3/3 潛伏起漲名單",
             {
-                "title": f"🌱 {prefix}3/3] 潛伏起漲名單 Top {len(early_df)}（RS {EARLY_RS_MIN}–{EARLY_RS_MAX} · 剛轉強未過熱）",
+                "title": title_3,
                 "description": (
-                    f"-# 企穩 50/200MA 且近 1 月跑贏 SPY、落喺 -{abs(BUY_ZONE_MIN_EXT):g}% 至 +{EARLY_BUY_MAX_EXT:g}% 止跌區嘅早期轉強股\n\n"
+                    f"-# 企穩 50/200MA（200MA 向上）且近 1 月跑贏 SPY、落喺 -{abs(BUY_ZONE_MIN_EXT):g}% 至 +{EARLY_BUY_MAX_EXT:g}% 止跌區嘅早期轉強股\n\n"
                     f"{early_cards}"
                 ),
                 "color": 10181046,
