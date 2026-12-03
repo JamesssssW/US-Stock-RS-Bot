@@ -1,41 +1,53 @@
 {
-  "SIGI": {
+  "OGE": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 1,
         "bucket": "buy",
-        "rs": 94
+        "rs": 93
       }
     ]
   },
-  "EXPO": {
+  "EVRG": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 2,
         "bucket": "buy",
-        "rs": 99
+        "rs": 93
       }
     ]
   },
-  "CHYM": {
+  "VLTO": {
     "records": [
       {
-        "date": "2026-12-01",
-        "rank": 3,
-        "bucket": "buy",
-        "rs": 96
-      }
-    ]
-  },
-  "SN": {
-    "records": [
-      {
-        "date": "2026-12-01",
-        "rank": 4,
+        "date": "2026-11-30",
+        "rank": 5,
         "bucket": "buy",
         "rs": 98
+      },
+      {
+        "date": "2026-12-01",
+        "rank": 6,
+        "bucket": "buy",
+        "rs": 98
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 3,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "SAIC": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 4,
+        "bucket": "buy",
+        "rs": 95
       }
     ]
   },
@@ -58,22 +70,64 @@
         "rank": 5,
         "bucket": "buy",
         "rs": 97
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 5,
+        "bucket": "buy",
+        "rs": 97
       }
     ]
   },
-  "VLTO": {
+  "CART": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 6,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "BDX": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 7,
+        "bucket": "buy",
+        "rs": 96
+      }
+    ]
+  },
+  "AHR": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 8,
+        "bucket": "buy",
+        "rs": 89
+      }
+    ]
+  },
+  "ADP": {
     "records": [
       {
         "date": "2026-11-30",
-        "rank": 5,
+        "rank": 7,
         "bucket": "buy",
         "rs": 98
       },
       {
         "date": "2026-12-01",
-        "rank": 6,
+        "rank": 1,
+        "bucket": "watch",
+        "rs": 97
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 9,
         "bucket": "buy",
-        "rs": 98
+        "rs": 97
       }
     ]
   },
@@ -96,88 +150,38 @@
         "rank": 7,
         "bucket": "buy",
         "rs": 95
-      }
-    ]
-  },
-  "RGA": {
-    "records": [
+      },
       {
-        "date": "2026-12-01",
-        "rank": 8,
-        "bucket": "buy",
-        "rs": 97
-      }
-    ]
-  },
-  "CROX": {
-    "records": [
-      {
-        "date": "2026-12-01",
-        "rank": 9,
-        "bucket": "buy",
-        "rs": 97
-      }
-    ]
-  },
-  "MA": {
-    "records": [
-      {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 10,
         "bucket": "buy",
-        "rs": 94
+        "rs": 96
       }
     ]
   },
-  "ADP": {
+  "SN": {
     "records": [
       {
-        "date": "2026-11-30",
-        "rank": 7,
+        "date": "2026-12-01",
+        "rank": 4,
         "bucket": "buy",
         "rs": 98
       },
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 1,
         "bucket": "watch",
-        "rs": 97
+        "rs": 98
       }
     ]
   },
-  "AFG": {
+  "MRNA": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 2,
         "bucket": "watch",
-        "rs": 97
-      }
-    ]
-  },
-  "THG": {
-    "records": [
-      {
-        "date": "2026-12-01",
-        "rank": 3,
-        "bucket": "watch",
-        "rs": 97
-      }
-    ]
-  },
-  "DIS": {
-    "records": [
-      {
-        "date": "2026-11-30",
-        "rank": 3,
-        "bucket": "buy",
-        "rs": 94
-      },
-      {
-        "date": "2026-12-01",
-        "rank": 4,
-        "bucket": "watch",
-        "rs": 95
+        "rs": 99
       }
     ]
   },
@@ -188,76 +192,22 @@
         "rank": 5,
         "bucket": "watch",
         "rs": 98
-      }
-    ]
-  },
-  "AIZ": {
-    "records": [
-      {
-        "date": "2026-11-30",
-        "rank": 1,
-        "bucket": "buy",
-        "rs": 98
       },
       {
-        "date": "2026-12-01",
-        "rank": 6,
+        "date": "2026-12-02",
+        "rank": 3,
         "bucket": "watch",
-        "rs": 96
+        "rs": 98
       }
     ]
   },
-  "EG": {
+  "ROIV": {
     "records": [
       {
-        "date": "2026-11-27",
-        "rank": 6,
-        "bucket": "buy",
-        "rs": 98
-      },
-      {
-        "date": "2026-11-30",
-        "rank": 4,
-        "bucket": "buy",
-        "rs": 98
-      },
-      {
-        "date": "2026-12-01",
-        "rank": 7,
-        "bucket": "watch",
-        "rs": 96
-      }
-    ]
-  },
-  "TRV": {
-    "records": [
-      {
-        "date": "2026-11-27",
-        "rank": 2,
-        "bucket": "buy",
-        "rs": 97
-      },
-      {
-        "date": "2026-11-30",
+        "date": "2026-12-02",
         "rank": 4,
         "bucket": "watch",
-        "rs": 97
-      },
-      {
-        "date": "2026-12-01",
-        "rank": 8,
-        "bucket": "watch",
-        "rs": 96
-      }
-    ]
-  },
-  "ANF": {
-    "records": [
-      {
-        "date": "2026-12-01",
-        "rank": 9,
-        "bucket": "watch",
-        "rs": 93
+        "rs": 95
       }
     ]
   },
@@ -280,36 +230,100 @@
         "rank": 10,
         "bucket": "watch",
         "rs": 95
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 5,
+        "bucket": "watch",
+        "rs": 94
       }
     ]
   },
-  "BEN": {
+  "ANF": {
     "records": [
       {
         "date": "2026-12-01",
+        "rank": 9,
+        "bucket": "watch",
+        "rs": 93
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 6,
+        "bucket": "watch",
+        "rs": 92
+      }
+    ]
+  },
+  "AIZ": {
+    "records": [
+      {
+        "date": "2026-11-30",
+        "rank": 1,
+        "bucket": "buy",
+        "rs": 98
+      },
+      {
+        "date": "2026-12-01",
+        "rank": 6,
+        "bucket": "watch",
+        "rs": 96
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 7,
+        "bucket": "watch",
+        "rs": 94
+      }
+    ]
+  },
+  "ZS": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 8,
+        "bucket": "watch",
+        "rs": 91
+      }
+    ]
+  },
+  "GILD": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 9,
+        "bucket": "watch",
+        "rs": 89
+      }
+    ]
+  },
+  "GTLB": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 10,
+        "bucket": "watch",
+        "rs": 90
+      }
+    ]
+  },
+  "ARMK": {
+    "records": [
+      {
+        "date": "2026-12-02",
         "rank": 1,
         "bucket": "early",
-        "rs": 75
+        "rs": 76
       }
     ]
   },
-  "LOW": {
+  "TSN": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 2,
         "bucket": "early",
-        "rs": 79
-      }
-    ]
-  },
-  "TOST": {
-    "records": [
-      {
-        "date": "2026-12-01",
-        "rank": 3,
-        "bucket": "early",
-        "rs": 79
+        "rs": 71
       }
     ]
   },
@@ -320,43 +334,65 @@
         "rank": 4,
         "bucket": "early",
         "rs": 76
-      }
-    ]
-  },
-  "PFGC": {
-    "records": [
+      },
       {
-        "date": "2026-12-01",
-        "rank": 5,
+        "date": "2026-12-02",
+        "rank": 3,
         "bucket": "early",
-        "rs": 69
+        "rs": 74
       }
     ]
   },
-  "AXTA": {
+  "GWW": {
+    "records": [
+      {
+        "date": "2026-12-02",
+        "rank": 4,
+        "bucket": "early",
+        "rs": 78
+      }
+    ]
+  },
+  "LOW": {
     "records": [
       {
         "date": "2026-12-01",
-        "rank": 6,
+        "rank": 2,
         "bucket": "early",
         "rs": 79
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 5,
+        "bucket": "early",
+        "rs": 77
       }
     ]
   },
-  "DD": {
+  "CMG": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
+        "rank": 6,
+        "bucket": "early",
+        "rs": 75
+      }
+    ]
+  },
+  "OLLI": {
+    "records": [
+      {
+        "date": "2026-12-02",
         "rank": 7,
         "bucket": "early",
         "rs": 74
       }
     ]
   },
-  "SARO": {
+  "WTS": {
     "records": [
       {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "rank": 8,
         "bucket": "early",
         "rs": 74
@@ -370,16 +406,28 @@
         "rank": 9,
         "bucket": "early",
         "rs": 79
+      },
+      {
+        "date": "2026-12-02",
+        "rank": 9,
+        "bucket": "early",
+        "rs": 79
       }
     ]
   },
-  "FBIN": {
+  "PFGC": {
     "records": [
       {
         "date": "2026-12-01",
+        "rank": 5,
+        "bucket": "early",
+        "rs": 69
+      },
+      {
+        "date": "2026-12-02",
         "rank": 10,
         "bucket": "early",
-        "rs": 77
+        "rs": 71
       }
     ]
   }
