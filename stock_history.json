@@ -53,6 +53,16 @@
       }
     ]
   },
+  "ALLE": {
+    "records": [
+      {
+        "date": "2026-12-03",
+        "rank": 4,
+        "bucket": "buy",
+        "rs": 92
+      }
+    ]
+  },
   "VLTO": {
     "records": [
       {
@@ -75,7 +85,7 @@
       },
       {
         "date": "2026-12-03",
-        "rank": 4,
+        "rank": 5,
         "bucket": "buy",
         "rs": 96
       }
@@ -85,7 +95,7 @@
     "records": [
       {
         "date": "2026-12-03",
-        "rank": 5,
+        "rank": 6,
         "bucket": "buy",
         "rs": 96
       }
@@ -95,7 +105,7 @@
     "records": [
       {
         "date": "2026-12-03",
-        "rank": 6,
+        "rank": 7,
         "bucket": "buy",
         "rs": 97
       }
@@ -105,7 +115,7 @@
     "records": [
       {
         "date": "2026-12-03",
-        "rank": 7,
+        "rank": 8,
         "bucket": "buy",
         "rs": 95
       }
@@ -115,23 +125,13 @@
     "records": [
       {
         "date": "2026-12-03",
-        "rank": 8,
-        "bucket": "buy",
-        "rs": 97
-      }
-    ]
-  },
-  "HAE": {
-    "records": [
-      {
-        "date": "2026-12-03",
         "rank": 9,
         "bucket": "buy",
         "rs": 97
       }
     ]
   },
-  "HST": {
+  "HAE": {
     "records": [
       {
         "date": "2026-12-03",
@@ -245,13 +245,13 @@
       }
     ]
   },
-  "CVLT": {
+  "TRV": {
     "records": [
       {
         "date": "2026-12-03",
         "rank": 9,
         "bucket": "watch",
-        "rs": 94
+        "rs": 98
       }
     ]
   },
@@ -305,7 +305,7 @@
       }
     ]
   },
-  "BALL": {
+  "AXTA": {
     "records": [
       {
         "date": "2026-12-03",
@@ -315,11 +315,21 @@
       }
     ]
   },
-  "STE": {
+  "BALL": {
     "records": [
       {
         "date": "2026-12-03",
         "rank": 6,
+        "bucket": "early",
+        "rs": 79
+      }
+    ]
+  },
+  "STE": {
+    "records": [
+      {
+        "date": "2026-12-03",
+        "rank": 7,
         "bucket": "early",
         "rs": 70
       }
@@ -341,7 +351,7 @@
       },
       {
         "date": "2026-12-03",
-        "rank": 7,
+        "rank": 8,
         "bucket": "early",
         "rs": 74
       }
@@ -351,19 +361,9 @@
     "records": [
       {
         "date": "2026-12-03",
-        "rank": 8,
-        "bucket": "early",
-        "rs": 77
-      }
-    ]
-  },
-  "AXTA": {
-    "records": [
-      {
-        "date": "2026-12-03",
         "rank": 9,
         "bucket": "early",
-        "rs": 79
+        "rs": 77
       }
     ]
   },
