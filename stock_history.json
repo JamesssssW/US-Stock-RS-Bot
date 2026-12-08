@@ -347,6 +347,16 @@
       }
     ]
   },
+  "ITT": {
+    "records": [
+      {
+        "date": "2026-12-07",
+        "rank": 2,
+        "bucket": "early",
+        "rs": 77
+      }
+    ]
+  },
   "URI": {
     "records": [
       {
@@ -357,7 +367,7 @@
       },
       {
         "date": "2026-12-07",
-        "rank": 2,
+        "rank": 3,
         "bucket": "early",
         "rs": 74
       }
@@ -379,19 +389,9 @@
       },
       {
         "date": "2026-12-07",
-        "rank": 3,
-        "bucket": "early",
-        "rs": 77
-      }
-    ]
-  },
-  "ITT": {
-    "records": [
-      {
-        "date": "2026-12-07",
         "rank": 4,
         "bucket": "early",
-        "rs": 76
+        "rs": 77
       }
     ]
   },
