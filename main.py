@@ -1172,10 +1172,10 @@ def run_stock_screener():
 # ==========================================
 # 7. 手機精簡卡片排版（含修正跨榜單晉級標記）與 Discord 三 Embed 推送
 # ==========================================
-def format_tv_link(ticker):
-    """將美股代號轉成 TradingView 直開 K 線圖超連結（自動修正 BRK-B 類符號）"""
-    tv_symbol = ticker.replace('-', '.')
-    return f"[**{ticker}**](https://www.tradingview.com/chart/?symbol={tv_symbol})"
+def format_futu_link(ticker):
+    """將美股代號轉成富途牛牛直開行情超連結（自動修正 BRK-B 類符號）"""
+    futu_symbol = ticker.replace('-', '.')
+    return f"[**{ticker}**](https://www.futunn.com/hk/stock/{futu_symbol}-US)"
 
 
 def resolve_history_badge(past_recs, current_bucket, current_rank):
@@ -1243,7 +1243,7 @@ def format_stock_cards(df, prev_history, trade_date, list_style='buy', is_intrad
         tag_prefix = f"🏷️{theme_tag}｜" if theme_tag else "板塊："
 
         line_1 = (
-            f"{lead_emoji} **#{rank:02d}** {format_tv_link(t)} "
+            f"{lead_emoji} **#{rank:02d}** {format_futu_link(t)} "
             f"`${row['price']:.2f}` ({row['chg_1d']:+.1f}%) `RS {int(row['rs_rating']):02d}` {badge_hist}"
         )
         line_2 = f"-#  {tag_prefix}{sec_str}"
