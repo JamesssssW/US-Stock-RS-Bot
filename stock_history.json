@@ -1,4 +1,30 @@
 {
+  "ADP": {
+    "records": [
+      {
+        "date": "2026-12-07",
+        "rank": 3,
+        "bucket": "buy",
+        "rs": 97
+      },
+      {
+        "date": "2026-12-08",
+        "rank": 1,
+        "bucket": "buy",
+        "rs": 98
+      }
+    ]
+  },
+  "PAYC": {
+    "records": [
+      {
+        "date": "2026-12-08",
+        "rank": 2,
+        "bucket": "buy",
+        "rs": 99
+      }
+    ]
+  },
   "PCTY": {
     "records": [
       {
@@ -21,25 +47,9 @@
       },
       {
         "date": "2026-12-08",
-        "rank": 1,
-        "bucket": "buy",
-        "rs": 98
-      }
-    ]
-  },
-  "ADP": {
-    "records": [
-      {
-        "date": "2026-12-07",
         "rank": 3,
         "bucket": "buy",
-        "rs": 97
-      },
-      {
-        "date": "2026-12-08",
-        "rank": 2,
-        "bucket": "buy",
-        "rs": 98
+        "rs": 99
       }
     ]
   },
@@ -59,19 +69,19 @@
       },
       {
         "date": "2026-12-08",
-        "rank": 3,
+        "rank": 4,
         "bucket": "buy",
         "rs": 99
       }
     ]
   },
-  "VLTO": {
+  "PK": {
     "records": [
       {
         "date": "2026-12-08",
-        "rank": 4,
+        "rank": 5,
         "bucket": "buy",
-        "rs": 96
+        "rs": 98
       }
     ]
   },
@@ -79,9 +89,9 @@
     "records": [
       {
         "date": "2026-12-08",
-        "rank": 5,
+        "rank": 6,
         "bucket": "buy",
-        "rs": 90
+        "rs": 91
       }
     ]
   },
@@ -89,19 +99,9 @@
     "records": [
       {
         "date": "2026-12-08",
-        "rank": 6,
-        "bucket": "buy",
-        "rs": 90
-      }
-    ]
-  },
-  "PAYC": {
-    "records": [
-      {
-        "date": "2026-12-08",
         "rank": 7,
         "bucket": "buy",
-        "rs": 99
+        "rs": 91
       }
     ]
   },
@@ -133,45 +133,51 @@
       }
     ]
   },
-  "VTRS": {
+  "TRV": {
     "records": [
       {
         "date": "2026-12-08",
         "rank": 9,
         "bucket": "buy",
-        "rs": 99
+        "rs": 98
       }
     ]
   },
-  "TRV": {
+  "EXPO": {
     "records": [
       {
         "date": "2026-12-08",
         "rank": 10,
         "bucket": "buy",
-        "rs": 98
+        "rs": 97
       }
     ]
   },
-  "MRNA": {
+  "PANW": {
     "records": [
       {
-        "date": "2026-12-04",
-        "rank": 10,
+        "date": "2026-12-03",
+        "rank": 4,
         "bucket": "watch",
-        "rs": 99
+        "rs": 98
+      },
+      {
+        "date": "2026-12-04",
+        "rank": 4,
+        "bucket": "watch",
+        "rs": 98
       },
       {
         "date": "2026-12-07",
-        "rank": 2,
+        "rank": 9,
         "bucket": "watch",
-        "rs": 99
+        "rs": 97
       },
       {
         "date": "2026-12-08",
         "rank": 1,
         "bucket": "watch",
-        "rs": 99
+        "rs": 98
       }
     ]
   },
@@ -193,17 +199,17 @@
         "date": "2026-12-08",
         "rank": 2,
         "bucket": "watch",
-        "rs": 97
+        "rs": 98
       }
     ]
   },
-  "SN": {
+  "GTLB": {
     "records": [
       {
         "date": "2026-12-08",
         "rank": 3,
         "bucket": "watch",
-        "rs": 99
+        "rs": 97
       }
     ]
   },
@@ -273,35 +279,29 @@
       }
     ]
   },
-  "PANW": {
+  "MRNA": {
     "records": [
       {
-        "date": "2026-12-03",
-        "rank": 4,
-        "bucket": "watch",
-        "rs": 98
-      },
-      {
         "date": "2026-12-04",
-        "rank": 4,
+        "rank": 10,
         "bucket": "watch",
-        "rs": 98
+        "rs": 99
       },
       {
         "date": "2026-12-07",
-        "rank": 9,
+        "rank": 2,
         "bucket": "watch",
-        "rs": 97
+        "rs": 99
       },
       {
         "date": "2026-12-08",
         "rank": 7,
         "bucket": "watch",
-        "rs": 97
+        "rs": 99
       }
     ]
   },
-  "REGN": {
+  "QLYS": {
     "records": [
       {
         "date": "2026-12-08",
@@ -311,23 +311,33 @@
       }
     ]
   },
-  "GTLB": {
+  "OKTA": {
     "records": [
       {
         "date": "2026-12-08",
         "rank": 9,
         "bucket": "watch",
-        "rs": 95
+        "rs": 96
       }
     ]
   },
-  "BIIB": {
+  "REGN": {
     "records": [
       {
         "date": "2026-12-08",
         "rank": 10,
         "bucket": "watch",
         "rs": 94
+      }
+    ]
+  },
+  "SPOT": {
+    "records": [
+      {
+        "date": "2026-12-08",
+        "rank": 1,
+        "bucket": "early",
+        "rs": 76
       }
     ]
   },
@@ -341,25 +351,9 @@
       },
       {
         "date": "2026-12-08",
-        "rank": 1,
-        "bucket": "early",
-        "rs": 77
-      }
-    ]
-  },
-  "PPG": {
-    "records": [
-      {
-        "date": "2026-12-07",
-        "rank": 10,
-        "bucket": "early",
-        "rs": 78
-      },
-      {
-        "date": "2026-12-08",
         "rank": 2,
         "bucket": "early",
-        "rs": 78
+        "rs": 77
       }
     ]
   },
@@ -385,11 +379,27 @@
       }
     ]
   },
+  "PPG": {
+    "records": [
+      {
+        "date": "2026-12-07",
+        "rank": 10,
+        "bucket": "early",
+        "rs": 78
+      },
+      {
+        "date": "2026-12-08",
+        "rank": 4,
+        "bucket": "early",
+        "rs": 77
+      }
+    ]
+  },
   "DLTR": {
     "records": [
       {
         "date": "2026-12-08",
-        "rank": 4,
+        "rank": 5,
         "bucket": "early",
         "rs": 78
       }
@@ -399,7 +409,7 @@
     "records": [
       {
         "date": "2026-12-08",
-        "rank": 5,
+        "rank": 6,
         "bucket": "early",
         "rs": 77
       }
@@ -415,19 +425,9 @@
       },
       {
         "date": "2026-12-08",
-        "rank": 6,
-        "bucket": "early",
-        "rs": 68
-      }
-    ]
-  },
-  "SPOT": {
-    "records": [
-      {
-        "date": "2026-12-08",
         "rank": 7,
         "bucket": "early",
-        "rs": 75
+        "rs": 68
       }
     ]
   },
@@ -447,11 +447,11 @@
         "date": "2026-12-08",
         "rank": 9,
         "bucket": "early",
-        "rs": 71
+        "rs": 72
       }
     ]
   },
-  "ALSN": {
+  "APG": {
     "records": [
       {
         "date": "2026-12-08",
