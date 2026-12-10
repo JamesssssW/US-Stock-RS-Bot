@@ -1,0 +1,21 @@
+name = "us-stock-rs-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "JamesssssW"
+GITHUB_REPO = "US-Stock-RS-Bot"
+GITHUB_WORKFLOW = "stock_rank.yml"
+GITHUB_REF = "main"
+
+# 僅使用 2 個 Cron Triggers（配合 Sector-RS_Bot 的 2 個，合計 4 個，低於 Cloudflare 免費版上限 5 個）
+# 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-fri 最明確無歧義
+[triggers]
+crons = [
+  "7 10,15,16 * * mon-fri", # 10:07 UTC = HKT 18:07 覆盤；15:07/16:07 UTC = NY 11:07 盤中（自動冬/夏令）
+  "47 20-21 * * mon-fri",   # 20:47/21:47 UTC = NY 16:47 收市定稿（自動冬/夏令）
+]
+
+# 請透過 Cloudflare Dashboard 或 `wrangler secret put` 設定以下機密變數：
+# - GITHUB_TOKEN        (必填) Fine-grained PAT，需包含此 repo 的 Actions: Read and write
+# - DISCORD_WEBHOOK_URL (選填) 呼叫 GitHub API 失敗時發送告警到 Discord
