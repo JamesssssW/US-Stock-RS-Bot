@@ -1,23 +1,19 @@
 name: Daily Strong US Stock Screener
 
 on:
-  schedule:
-    # 1. 美股夏令盤中即時（15:07 UTC = 11:07 EDT = 23:07 HKT，開市 97 分鐘後）
-    - cron: '7 15 * * 1-5'
-
-    # 2. 美股冬令盤中即時（16:07 UTC = 11:07 EST = 00:07 HKT，開市 97 分鐘後）
-    - cron: '7 16 * * 1-5'
-
-    # 3. 美股夏令收市定稿（20:47 UTC = 16:47 EDT = 04:47 HKT）
-    - cron: '47 20 * * 1-5'
-
-    # 4. 美股冬令收市定稿（21:47 UTC = 16:47 EST = 05:47 HKT）
-    - cron: '47 21 * * 1-5'
-
-    # 5. 港澳星期一至五傍晚 18:07 盤前覆盤（全年免改，避開整點與 5 分鐘倍數排隊高峰）
-    - cron: '7 10 * * 1-5'
-
   workflow_dispatch:
+    inputs:
+      session_label:
+        description: '報告時段標籤（預設「手動測試」；選「自動判斷」會依當前紐約／香港時間自動推斷）'
+        required: false
+        type: choice
+        default: '手動測試'
+        options:
+          - '手動測試'
+          - '自動判斷'
+          - '18:07 覆盤'
+          - '美股盤中'
+          - '收市定稿'
 
 permissions:
   contents: write
@@ -31,79 +27,80 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check NY Timezone Gate (Auto DST + Intraday)
-        id: time_gate
+      - name: Resolve Session & NY Intraday Status
+        id: session
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_LABEL: ${{ inputs.session_label }}
         run: |
           python3 - << 'EOF'
           import os
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
-          event_name = os.environ.get("EVENT_NAME", "")
-          schedule = os.environ.get("EVENT_SCHEDULE", "")
+          input_label = os.environ.get("INPUT_LABEL", "").strip()
           ny_now = datetime.now(ZoneInfo("America/New_York"))
+          hkt_now = datetime.now(ZoneInfo("Asia/Hong_Kong"))
           is_dst = bool(ny_now.dst())
 
-          should_run = False
-          is_intraday = False
+          ny_min = ny_now.hour * 60 + ny_now.minute
+          is_intraday = ny_now.weekday() < 5 and (9 * 60 + 30) <= ny_min < (16 * 60)
 
-          if event_name != "schedule":
-              should_run = True
-              ny_min = ny_now.hour * 60 + ny_now.minute
-              if ny_now.weekday() < 5 and (9 * 60 + 30) <= ny_min < (16 * 60):
-                  is_intraday = True
-          elif schedule == "7 10 * * 1-5":
-              should_run = True
-          elif schedule == "7 15 * * 1-5" and is_dst:
-              should_run = True
-              is_intraday = True
-          elif schedule == "7 16 * * 1-5" and not is_dst:
-              should_run = True
-              is_intraday = True
-          elif schedule == "47 20 * * 1-5" and is_dst:
-              should_run = True
-          elif schedule == "47 21 * * 1-5" and not is_dst:
-              should_run = True
+          def auto_detect_label(ny_dt, hkt_dt):
+              if hkt_dt.weekday() < 5:
+                  hkt_mins = hkt_dt.hour * 60 + hkt_dt.minute
+                  if abs(hkt_mins - (18 * 60 + 7)) <= 15:
+                      return "18:07 覆盤"
+
+              if ny_dt.weekday() < 5:
+                  ny_mins = ny_dt.hour * 60 + ny_dt.minute
+                  targets = [
+                      (11 * 60 + 7, "美股盤中"),
+                      (16 * 60 + 47, "收市定稿"),
+                  ]
+                  for target_mins, label in targets:
+                      if abs(ny_mins - target_mins) <= 15:
+                          return label
+
+              return "手動測試"
+
+          if not input_label or input_label == "自動判斷":
+              session_label = auto_detect_label(ny_now, hkt_now)
+          else:
+              session_label = input_label
 
           mode = "夏令 EDT" if is_dst else "冬令 EST"
           print(
               f"NY Time: {ny_now.strftime('%Y-%m-%d %H:%M %Z')} ({mode}) | "
-              f"Cron: {schedule} | should_run={should_run} | is_intraday={is_intraday}"
+              f"HKT: {hkt_now.strftime('%Y-%m-%d %H:%M %Z')} | "
+              f"Session: {session_label} | is_intraday={is_intraday}"
           )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"should_run={'true' if should_run else 'false'}\n")
+              f.write(f"session_label={session_label}\n")
               f.write(f"is_intraday={'true' if is_intraday else 'false'}\n")
           EOF
 
       - name: Checkout Repository
-        if: steps.time_gate.outputs.should_run == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python 3.10
-        if: steps.time_gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
           cache: 'pip'
 
       - name: Install Dependencies
-        if: steps.time_gate.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run Stock Screener
-        if: steps.time_gate.outputs.should_run == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          IS_INTRADAY_RUN: ${{ steps.time_gate.outputs.is_intraday }}
+          IS_INTRADAY_RUN: ${{ steps.session.outputs.is_intraday }}
         run: python main.py
 
       - name: Commit and Push stock_history.json
-        if: steps.time_gate.outputs.should_run == 'true' && steps.time_gate.outputs.is_intraday != 'true'
+        if: steps.session.outputs.is_intraday != 'true'
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"

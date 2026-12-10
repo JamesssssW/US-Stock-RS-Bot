@@ -1,0 +1,54 @@
+# Cloudflare Worker 準時排程設定指南
+
+此 Worker 用於取代不穩定的 GitHub Actions 原生 `schedule`，透過準時運作的 Cloudflare Cron Triggers 呼叫 GitHub `workflow_dispatch` API，讓報表即時啟動並推送到 Discord。
+
+## 設計亮點
+- **僅用 2 個 Cron Triggers**（配合 `Sector-RS_Bot` 的 2 個，帳號合計 4 個，低於 Cloudflare 免費版上限 5 個）：
+  - `7 10,15,16 * * mon-fri`：
+    - `10:07 UTC`：固定港澳時間星期一至五 **18:07** 盤前覆盤。
+    - `15:07 / 16:07 UTC`：由 Worker 檢查紐約當地時間，僅於 **11:07（美股盤中）** 才觸發 GitHub，**全年自動切換冬／夏令**。
+  - `47 20-21 * * mon-fri`：
+    - `20:47 / 21:47 UTC`：由 Worker 檢查紐約當地時間，僅於 **16:47（收市定稿）** 才觸發 GitHub，**全年自動切換冬／夏令**。
+- **失敗告警**：若呼叫 GitHub API 失敗（例如 Token 過期），會立即透過 `DISCORD_WEBHOOK_URL` 發送告警。
+
+---
+
+## 第一步：設定 GitHub Fine-grained Token
+1. 前往 GitHub：**Settings → Developer settings → Personal access tokens → Fine-grained tokens**。
+2. 你可以選擇以下其中一種方式：
+   - **共用現有 Token（最方便）**：編輯原本給 `Sector-RS_Bot` 用的 Token（例如 `sector-rs-cloudflare-scheduler`），在 **Repository access** 勾選加入 `JamesssssW/US-Stock-RS-Bot`（保留 **Actions: Read and write** 權限）。
+   - **建立新 Token**：Generate new token → **Only select repositories** 選 `JamesssssW/US-Stock-RS-Bot` → **Repository permissions** 將 **Actions** 設為 **Read and write**。
+3. 複製 Token（`github_pat_...`）。
+
+---
+
+## 第二步：部署 Cloudflare Worker
+
+### 方法 A：網頁介面直接建立（無需安裝任何工具）
+1. 登入 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左側選 **Workers & Pages → Create → Start with Hello World!**。
+2. 名稱輸入 `us-stock-rs-scheduler`，按 **Deploy**，然後按 **Edit code**。
+3. 將 [src/index.js](./src/index.js) 的完整內容覆蓋貼上並按 **Deploy**。
+4. 回到 Worker 頁面 → **Settings → Variables and Secrets → Add**：
+   - 新增 Secret：`GITHUB_TOKEN` = 剛才複製的 `github_pat_...`
+   - （選填）新增 Secret：`DISCORD_WEBHOOK_URL` = 你的 Discord Webhook URL（用於失敗告警）
+   - 若 repo 名稱或分支不同，亦可新增 Variables：`GITHUB_OWNER`、`GITHUB_REPO`、`GITHUB_WORKFLOW`、`GITHUB_REF`
+5. 切換到 **Settings → Triggers → Cron Triggers → Add Cron Trigger**，分別加入以下兩條（**注意：Cloudflare 必須用 `mon-fri`，不可用 `1-5`**）：
+   - `7 10,15,16 * * mon-fri`
+   - `47 20-21 * * mon-fri`
+
+### 方法 B：使用 Wrangler CLI 部署
+```bash
+cd cloudflare-worker
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put DISCORD_WEBHOOK_URL
+```
+
+---
+
+## 第三步：測試驗證
+1. 先將此 PR 合併到 `main` 分支（確保 `.github/workflows/stock_rank.yml` 已更新）。
+2. 可以先在 GitHub Actions 頁面手動按一次 **Run workflow** 確認正常執行。
+3. 之後可於 Cloudflare Worker 的 **Logs / Cron Events** 查看每次準時觸發記錄。
+   - 若於非目標時間在 Cloudflare 手動點 **Trigger Cron**，日誌會安全顯示 `Skipped ... (outside target slots)`，屬正常現象。
