@@ -27,7 +27,7 @@
         "bucket": "buy",
         "rs": 96,
         "price": 316.38,
-        "stop_price": 303.62
+        "stop_price": 303.61
       }
     ]
   },
@@ -73,7 +73,7 @@
         "bucket": "buy",
         "rs": 97,
         "price": 378.08,
-        "stop_price": 362.27
+        "stop_price": 362.26
       }
     ]
   },
@@ -704,6 +704,14 @@
         "rs": 94,
         "price": 115.96,
         "stop_price": 110.64
+      },
+      {
+        "date": "2026-12-10",
+        "rank": 10,
+        "bucket": "watch",
+        "rs": 94,
+        "price": 112.17,
+        "stop_price": 106.67
       }
     ]
   },
@@ -823,7 +831,7 @@
     "records": [
       {
         "date": "2026-12-10",
-        "rank": 9,
+        "rank": 8,
         "bucket": "buy",
         "rs": 96,
         "price": 471.67,
@@ -835,7 +843,7 @@
     "records": [
       {
         "date": "2026-12-10",
-        "rank": 10,
+        "rank": 9,
         "bucket": "buy",
         "rs": 98,
         "price": 164.67,
@@ -960,6 +968,18 @@
         "rs": 74,
         "price": 211.29,
         "stop_price": 197.44
+      }
+    ]
+  },
+  "WMG": {
+    "records": [
+      {
+        "date": "2026-12-10",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 89,
+        "price": 33.42,
+        "stop_price": 31.61
       }
     ]
   }
