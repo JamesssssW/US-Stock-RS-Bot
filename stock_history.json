@@ -161,7 +161,7 @@
         "bucket": "watch",
         "rs": 98,
         "price": 244.01,
-        "stop_price": 228.35
+        "stop_price": 228.34
       }
     ]
   },
@@ -189,7 +189,7 @@
         "bucket": "buy",
         "rs": 94,
         "price": 549.02,
-        "stop_price": 525.65
+        "stop_price": 525.61
       }
     ]
   },
@@ -919,7 +919,7 @@
         "bucket": "early",
         "rs": 79,
         "price": 245.81,
-        "stop_price": 237.12
+        "stop_price": 237.09
       }
     ]
   },
@@ -967,11 +967,11 @@
       },
       {
         "date": "2026-12-11",
-        "rank": 8,
+        "rank": 7,
         "bucket": "buy",
         "rs": 97,
         "price": 472.32,
-        "stop_price": 448.97
+        "stop_price": 448.96
       }
     ]
   },
@@ -1081,7 +1081,7 @@
         "date": "2026-12-11",
         "rank": 9,
         "bucket": "early",
-        "rs": 74,
+        "rs": 75,
         "price": 240.53,
         "stop_price": 232.21
       }
@@ -1175,7 +1175,7 @@
     "records": [
       {
         "date": "2026-12-11",
-        "rank": 9,
+        "rank": 8,
         "bucket": "buy",
         "rs": 90,
         "price": 195.93,
@@ -1187,7 +1187,7 @@
     "records": [
       {
         "date": "2026-12-11",
-        "rank": 10,
+        "rank": 9,
         "bucket": "buy",
         "rs": 92,
         "price": 414.63,
@@ -1239,7 +1239,7 @@
         "bucket": "early",
         "rs": 79,
         "price": 196.97,
-        "stop_price": 186.64
+        "stop_price": 186.56
       }
     ]
   },
@@ -1264,6 +1264,18 @@
         "rs": 77,
         "price": 24.91,
         "stop_price": 24.08
+      }
+    ]
+  },
+  "USFD": {
+    "records": [
+      {
+        "date": "2026-12-11",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 93,
+        "price": 112.81,
+        "stop_price": 107.49
       }
     ]
   }
