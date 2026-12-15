@@ -739,7 +739,7 @@
         "bucket": "buy",
         "rs": 97,
         "price": 117.73,
-        "stop_price": 111.04
+        "stop_price": 110.98
       }
     ]
   },
@@ -759,7 +759,7 @@
         "bucket": "watch",
         "rs": 94,
         "price": 278.07,
-        "stop_price": 261.05
+        "stop_price": 261.0
       }
     ]
   },
@@ -1151,7 +1151,7 @@
         "bucket": "early",
         "rs": 78,
         "price": 82.97,
-        "stop_price": 77.61
+        "stop_price": 77.6
       }
     ]
   },
@@ -1183,7 +1183,7 @@
         "bucket": "early",
         "rs": 72,
         "price": 31.0,
-        "stop_price": 28.79
+        "stop_price": 28.78
       }
     ]
   },
@@ -1375,7 +1375,7 @@
         "bucket": "watch",
         "rs": 97,
         "price": 145.92,
-        "stop_price": 133.91
+        "stop_price": 133.9
       }
     ]
   },
@@ -1451,7 +1451,7 @@
         "bucket": "buy",
         "rs": 95,
         "price": 112.57,
-        "stop_price": 107.44
+        "stop_price": 107.41
       }
     ]
   },
@@ -1511,7 +1511,7 @@
         "bucket": "early",
         "rs": 79,
         "price": 20.3,
-        "stop_price": 19.52
+        "stop_price": 19.49
       }
     ]
   },
