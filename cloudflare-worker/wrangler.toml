@@ -8,12 +8,11 @@ GITHUB_REPO = "US-Stock-RS-Bot"
 GITHUB_WORKFLOW = "stock_rank.yml"
 GITHUB_REF = "main"
 
-# 僅使用 2 個 Cron Triggers（配合 Sector-RS_Bot 的 2 個，合計 4 個，低於 Cloudflare 免費版上限 5 個）
+# 僅使用 1 個 Cron Trigger（配合 Sector-RS_Bot 的 2 個，合計 3 個，低於 Cloudflare 免費版上限 5 個）
 # 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-fri 最明確無歧義
 [triggers]
 crons = [
-  "7 10,15,16 * * mon-fri", # 10:07 UTC = HKT 18:07 覆盤；15:07/16:07 UTC = NY 11:07 盤中（自動冬/夏令）
-  "47 20-21 * * mon-fri",   # 20:47/21:47 UTC = NY 16:47 收市定稿（自動冬/夏令）
+  "7,47 10,15-21 * * mon-fri", # 10:07 UTC = HKT 18:07 覆盤；15/16:07 UTC = NY 11:07 盤中；20/21:47 UTC = NY 16:47 收市（自動冬/夏令）
 ]
 
 # 請透過 Cloudflare Dashboard 或 `wrangler secret put` 設定以下機密變數：
