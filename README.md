@@ -20,13 +20,14 @@
 
 ## 排程架構（Cloudflare Worker + GitHub Actions）
 
-為避免 GitHub Actions 原生 `schedule` 嚴重延遲，本專案改用 Cloudflare Worker 單一 Cron Trigger（`7,47 10,15-21 * * mon-fri`）準時透過 `workflow_dispatch` 觸發 [`.github/workflows/stock_rank.yml`](./.github/workflows/stock_rank.yml)，並自動切換美國冬／夏令時間：
+為避免 GitHub Actions 原生 `schedule` 嚴重延遲，本專案改用 Cloudflare Worker 單一 Cron Trigger（`40,50 9,13-16,20-21 * * mon-fri`）準時透過 `workflow_dispatch` 觸發 [`.github/workflows/stock_rank.yml`](./.github/workflows/stock_rank.yml)，並自動切換美國冬／夏令時間：
 
-| 時段 | 紐約時間 | 香港／澳門時間 | 模式說明 |
-| :--- | :--- | :--- | :--- |
-| **18:07 覆盤** | — | 星期一至五 `18:07` | 盤前覆盤 |
-| **美股盤中** | `11:07`（自動冬／夏令） | `23:07`（夏令）／`00:07`（冬令） | 自動按美股成交量曲線換算全日預估量，不寫入歷史檔 |
-| **收市定稿** | `16:47`（自動冬／夏令） | `04:47`（夏令）／`05:47`（冬令） | 正式收市排名並更新 `stock_history.json` |
+| 時段 | 紐約時間 | 澳門／香港時間（冬令／目前） | 澳門／香港時間（夏令） | 模式說明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **覆盤** | — | `17:50`（週一至五固定） | `17:50`（週一至五固定） | 盤前覆盤 |
+| **美股開市** | `09:40` | `22:40` | `21:40` | 盤中即時（換算預估量，不寫入歷史檔） |
+| **美股午盤** | `11:40` | 翌日 `00:40` | `23:40` | 盤中即時（換算預估量，不寫入歷史檔） |
+| **收市定稿** | `16:40` | 翌日 `05:40` | 翌日 `04:40` | 正式收市排名並更新 `stock_history.json` |
 
 詳細 Cloudflare Worker 部署步驟請見 [`cloudflare-worker/README.md`](./cloudflare-worker/README.md)。
 

@@ -25,8 +25,8 @@ function getZonedParts(date, timeZone) {
  */
 export function resolveSessionLabel(_cron, now = new Date()) {
   const hkt = getZonedParts(now, "Asia/Hong_Kong");
-  if (hkt.weekday !== "Sat" && hkt.weekday !== "Sun" && hkt.hour === 18 && hkt.minute <= 15) {
-    return "18:07 覆盤";
+  if (hkt.weekday !== "Sat" && hkt.weekday !== "Sun" && hkt.hour === 17 && hkt.minute >= 45) {
+    return "17:50 覆盤";
   }
 
   const ny = getZonedParts(now, "America/New_York");
@@ -34,11 +34,19 @@ export function resolveSessionLabel(_cron, now = new Date()) {
     return null;
   }
 
-  if (ny.hour === 11 && ny.minute <= 15) {
-    return "美股盤中";
+  if (ny.minute < 35 || ny.minute > 45) {
+    return null;
   }
 
-  if (ny.hour === 16 && ny.minute >= 40 && ny.minute <= 55) {
+  if (ny.hour === 9) {
+    return "美股開市";
+  }
+
+  if (ny.hour === 11) {
+    return "美股午盤";
+  }
+
+  if (ny.hour === 16) {
     return "收市定稿";
   }
 
