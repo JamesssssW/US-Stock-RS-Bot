@@ -46,20 +46,35 @@ export function resolveSessionLabel(_cron, now = new Date()) {
 }
 
 async function notifyDiscordError(env, message) {
-  const webhookUrl = (env.DISCORD_WEBHOOK_URL || "").trim();
-  if (!webhookUrl) {
+  const rawList = [
+    env.DISCORD_WEBHOOK_URL || "",
+    env.DISCORD_WEBHOOK_URL_2 || "",
+    env.DISCORD_WEBHOOK_URLS || "",
+  ];
+  const urls = Array.from(
+    new Set(
+      rawList
+        .flatMap((v) => String(v).trim().split(/[\s,;]+/))
+        .filter(Boolean)
+    )
+  );
+  if (urls.length === 0) {
     return;
   }
 
-  try {
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: message }),
-    });
-  } catch (err) {
-    console.error("Failed to send Discord error alert:", err);
-  }
+  await Promise.allSettled(
+    urls.map(async (webhookUrl) => {
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: message }),
+        });
+      } catch (err) {
+        console.error("Failed to send Discord error alert:", err);
+      }
+    })
+  );
 }
 
 async function dispatchGitHubWorkflow(env, sessionLabel) {

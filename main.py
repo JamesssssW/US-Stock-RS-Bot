@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import json
 import time
 from datetime import datetime, date, timezone, timedelta
@@ -1603,6 +1604,23 @@ def build_split_embeds(
     return built
 
 
+def get_discord_webhook_urls():
+    """讀取所有已設定的 Discord Webhook URL（支援 DISCORD_WEBHOOK_URL / _2 / _URLS 及逗號或換行分隔）。"""
+    env_keys = sorted(
+        (k for k in os.environ if k.startswith('DISCORD_WEBHOOK_URL')),
+        key=lambda k: (k != 'DISCORD_WEBHOOK_URL', k == 'DISCORD_WEBHOOK_URLS', k),
+    )
+    urls = []
+    seen = set()
+    for key in env_keys:
+        raw_val = os.environ.get(key, '')
+        for token in re.split(r'[\s,;]+', raw_val.strip()):
+            if token and token not in seen:
+                seen.add(token)
+                urls.append(token)
+    return urls
+
+
 def send_single_embed(webhook_url, embed, label):
     payload = {"embeds": [embed]}
     for attempt in range(2):
@@ -1621,8 +1639,8 @@ def send_to_discord(
     buy_df, watch_df, early_df, macro_header, macro_risk, trade_date,
     funnel_stats, prev_history, intraday_meta, perf_summary
 ):
-    webhook_url = os.environ.get('DISCORD_WEBHOOK_URL', '').strip()
-    if not webhook_url:
+    webhook_urls = get_discord_webhook_urls()
+    if not webhook_urls:
         raise RuntimeError("❌ 錯誤：未設定 DISCORD_WEBHOOK_URL 環境變數。")
 
     is_intraday = bool(intraday_meta.get('is_intraday_bar'))
@@ -1706,10 +1724,22 @@ def send_to_discord(
         )
     )
 
-    for idx, (label, embed) in enumerate(embeds):
-        send_single_embed(webhook_url, embed, label)
-        if idx < len(embeds) - 1:
-            time.sleep(0.8)
+    errors = []
+    total_targets = len(webhook_urls)
+    for target_idx, webhook_url in enumerate(webhook_urls, 1):
+        target_tag = f" [Webhook {target_idx}/{total_targets}]" if total_targets > 1 else ""
+        try:
+            for idx, (label, embed) in enumerate(embeds):
+                send_single_embed(webhook_url, embed, f"{label}{target_tag}")
+                if idx < len(embeds) - 1:
+                    time.sleep(0.8)
+        except Exception as exc:
+            err_msg = f"Webhook {target_idx}/{total_targets} 發送異常：{exc}"
+            print(f"⚠️ {err_msg}")
+            errors.append(err_msg)
+
+    if errors:
+        raise RuntimeError(" | ".join(errors))
 
 
 # ==========================================

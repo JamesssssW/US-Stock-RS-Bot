@@ -96,6 +96,8 @@ jobs:
       - name: Run Stock Screener
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL_2: ${{ secrets.DISCORD_WEBHOOK_URL_2 }}
+          DISCORD_WEBHOOK_URLS: ${{ secrets.DISCORD_WEBHOOK_URLS }}
           IS_INTRADAY_RUN: ${{ steps.session.outputs.is_intraday }}
         run: python main.py
 
@@ -127,10 +129,24 @@ jobs:
         if: failure()
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL_2: ${{ secrets.DISCORD_WEBHOOK_URL_2 }}
+          DISCORD_WEBHOOK_URLS: ${{ secrets.DISCORD_WEBHOOK_URLS }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ -n "$DISCORD_WEBHOOK_URL" ]; then
-            curl -H "Content-Type: application/json" \
-                 -X POST \
-                 -d "{\"content\": \"🚨 **US-Stock-RS-Bot 執行失敗**\\n請查看日誌：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" \
-                 "$DISCORD_WEBHOOK_URL"
-          fi
+          python3 - << 'EOF'
+          import json, os, re, urllib.request
+
+          urls = []
+          for k in sorted(k for k in os.environ if k.startswith("DISCORD_WEBHOOK_URL")):
+              for u in re.split(r"[\s,;]+", os.environ.get(k, "").strip()):
+                  if u and u not in urls:
+                      urls.append(u)
+
+          payload = json.dumps({"content": f"🚨 **US-Stock-RS-Bot 執行失敗**\n請查看日誌：{os.environ.get('RUN_URL', '')}"}).encode("utf-8")
+          for u in urls:
+              try:
+                  req = urllib.request.Request(u, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+                  urllib.request.urlopen(req, timeout=15)
+              except Exception as e:
+                  print(f"Notify failed: {e}")
+          EOF
