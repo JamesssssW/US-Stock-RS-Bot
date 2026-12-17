@@ -24,7 +24,23 @@
 
 ## 第二步：部署 Cloudflare Worker
 
-### 方法 A：網頁介面直接建立（無需安裝任何工具）
+### 方法 A：Cloudflare 原生綁定 GitHub Repo（最推薦，之後改 code 自動部署）
+1. 登入 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages**。
+   - 如尚未建立 Worker：按 **Create → Continue with GitHub**。
+   - 如已有 `us-stock-rs-scheduler` Worker：點入該 Worker → **Settings → Build → Connect** → 選擇 **GitHub**（首次需授權 Cloudflare Workers and Pages App 存取此 repo）。
+2. Repository 選擇 **`JamesssssW/US-Stock-RS-Bot`**，並按以下設定填寫：
+   - **Production branch**：`main`
+   - **Root directory**：`cloudflare-worker`
+   - **Build command**：*(留空)*
+   - **Deploy command**：`npx wrangler deploy`
+   - **Build watch paths（Include paths）**：先刪走預設的 `*`，改填 `cloudflare-worker/**`（防止每日 `stock_history.json` 自動 commit 觸發多餘重建）
+   - **Branch control → Preview builds**：建議關閉（排程 Worker 不需要 PR Preview）
+3. 按 **Save and Deploy**（或 **Connect**）。之後只要 `cloudflare-worker/` 內有更新並合併至 `main`，Cloudflare 就會自動部署。
+4. 確認 **Settings → Variables and Secrets** 已設有：
+   - Secret：`GITHUB_TOKEN` = 你的 GitHub Fine-grained PAT（需有 `Actions: Read and write`）
+   - （選填）Secret：`DISCORD_WEBHOOK_URL`（及 `DISCORD_WEBHOOK_URL_2`）= 失敗告警用 Discord Webhook
+
+### 方法 B：網頁介面手動貼上程式碼
 1. 登入 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左側選 **Workers & Pages → Create → Start with Hello World!**。
 2. 名稱輸入 `us-stock-rs-scheduler`，按 **Deploy**，然後按 **Edit code**。
 3. 將 [src/index.js](./src/index.js) 的完整內容覆蓋貼上並按 **Deploy**。
@@ -35,7 +51,7 @@
 5. 切換到 **Settings → Triggers → Cron Triggers → Add Cron Trigger**，加入以下 1 條（**注意：Cloudflare 必須用 `mon-fri`，不可用 `1-5`**）：
    - `7,47 10,15-21 * * mon-fri`
 
-### 方法 B：使用 Wrangler CLI 部署
+### 方法 C：使用 Wrangler CLI 部署
 ```bash
 cd cloudflare-worker
 npx wrangler login
