@@ -11,8 +11,9 @@ on:
         options:
           - '手動測試'
           - '自動判斷'
-          - '18:07 覆盤'
-          - '美股盤中'
+          - '17:50 覆盤'
+          - '美股開市'
+          - '美股午盤'
           - '收市定稿'
 
 permissions:
@@ -48,17 +49,18 @@ jobs:
           def auto_detect_label(ny_dt, hkt_dt):
               if hkt_dt.weekday() < 5:
                   hkt_mins = hkt_dt.hour * 60 + hkt_dt.minute
-                  if abs(hkt_mins - (18 * 60 + 7)) <= 15:
-                      return "18:07 覆盤"
+                  if abs(hkt_mins - (17 * 60 + 50)) <= 10:
+                      return "17:50 覆盤"
 
               if ny_dt.weekday() < 5:
                   ny_mins = ny_dt.hour * 60 + ny_dt.minute
                   targets = [
-                      (11 * 60 + 7, "美股盤中"),
-                      (16 * 60 + 47, "收市定稿"),
+                      (9 * 60 + 40, "美股開市"),
+                      (11 * 60 + 40, "美股午盤"),
+                      (16 * 60 + 40, "收市定稿"),
                   ]
                   for target_mins, label in targets:
-                      if abs(ny_mins - target_mins) <= 15:
+                      if abs(ny_mins - target_mins) <= 10:
                           return label
 
               return "手動測試"

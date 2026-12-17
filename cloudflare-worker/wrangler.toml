@@ -13,7 +13,7 @@ GITHUB_REF = "main"
 # 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-fri 最明確無歧義
 [triggers]
 crons = [
-  "7,47 10,15-21 * * mon-fri", # 10:07 UTC = HKT 18:07 覆盤；15/16:07 UTC = NY 11:07 盤中；20/21:47 UTC = NY 16:47 收市（自動冬/夏令）
+  "40,50 9,13-16,20-21 * * mon-fri", # 09:50 UTC = HKT 17:50 覆盤；13/14:40 = NY 09:40 開市；15/16:40 = NY 11:40 午盤；20/21:40 = NY 16:40 收市
 ]
 
 # 請透過 Cloudflare Dashboard 或 `wrangler secret put` 設定以下機密變數：
