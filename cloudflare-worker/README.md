@@ -3,12 +3,12 @@
 此 Worker 用於取代不穩定的 GitHub Actions 原生 `schedule`，透過準時運作的 Cloudflare Cron Triggers 呼叫 GitHub `workflow_dispatch` API，讓報表即時啟動並推送到 Discord。
 
 ## 設計亮點
-- **僅用 2 個 Cron Triggers**（配合 `Sector-RS_Bot` 的 2 個，帳號合計 4 個，低於 Cloudflare 免費版上限 5 個）：
-  - `7 10,15,16 * * mon-fri`：
+- **僅用 1 個 Cron Trigger**（配合 `Sector-RS_Bot` 的 2 個，帳號合計 3 個，低於 Cloudflare 免費版上限 5 個）：
+  - `7,47 10,15-21 * * mon-fri`：
     - `10:07 UTC`：固定港澳時間星期一至五 **18:07** 盤前覆盤。
     - `15:07 / 16:07 UTC`：由 Worker 檢查紐約當地時間，僅於 **11:07（美股盤中）** 才觸發 GitHub，**全年自動切換冬／夏令**。
-  - `47 20-21 * * mon-fri`：
     - `20:47 / 21:47 UTC`：由 Worker 檢查紐約當地時間，僅於 **16:47（收市定稿）** 才觸發 GitHub，**全年自動切換冬／夏令**。
+    - 其餘非目標時段會於 1ms 內自動略過。
 - **失敗告警**：若呼叫 GitHub API 失敗（例如 Token 過期），會立即透過 `DISCORD_WEBHOOK_URL` 發送告警。
 
 ---
@@ -32,9 +32,8 @@
    - 新增 Secret：`GITHUB_TOKEN` = 剛才複製的 `github_pat_...`
    - （選填）新增 Secret：`DISCORD_WEBHOOK_URL` = 你的 Discord Webhook URL（用於失敗告警）
    - 若 repo 名稱或分支不同，亦可新增 Variables：`GITHUB_OWNER`、`GITHUB_REPO`、`GITHUB_WORKFLOW`、`GITHUB_REF`
-5. 切換到 **Settings → Triggers → Cron Triggers → Add Cron Trigger**，分別加入以下兩條（**注意：Cloudflare 必須用 `mon-fri`，不可用 `1-5`**）：
-   - `7 10,15,16 * * mon-fri`
-   - `47 20-21 * * mon-fri`
+5. 切換到 **Settings → Triggers → Cron Triggers → Add Cron Trigger**，加入以下 1 條（**注意：Cloudflare 必須用 `mon-fri`，不可用 `1-5`**）：
+   - `7,47 10,15-21 * * mon-fri`
 
 ### 方法 B：使用 Wrangler CLI 部署
 ```bash

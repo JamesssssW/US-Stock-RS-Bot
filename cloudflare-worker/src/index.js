@@ -1,6 +1,3 @@
-const CRON_07 = "7 10,15,16 * * mon-fri";
-const CRON_47 = "47 20-21 * * mon-fri";
-
 function getZonedParts(date, timeZone) {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -23,38 +20,26 @@ function getZonedParts(date, timeZone) {
 }
 
 /**
- * 根據觸發的 Cron 與當前時間判斷是否應執行，並回傳對應的 session_label。
- * 若非目標時段（例如冬／夏令切換後多餘的小時），回傳 null 略過。
+ * 根據當前香港／紐約時間判斷是否處於目標排程時段，並回傳對應的 session_label。
+ * 不依賴固定 Cron 字串格式，若非目標時段（例如冬／夏令切換後多餘的小時或分鐘），回傳 null 略過。
  */
-export function resolveSessionLabel(cron, now = new Date()) {
-  const normalizedCron = (cron || "").trim();
+export function resolveSessionLabel(_cron, now = new Date()) {
+  const hkt = getZonedParts(now, "Asia/Hong_Kong");
+  if (hkt.weekday !== "Sat" && hkt.weekday !== "Sun" && hkt.hour === 18 && hkt.minute <= 15) {
+    return "18:07 覆盤";
+  }
 
-  if (normalizedCron === CRON_07) {
-    const hkt = getZonedParts(now, "Asia/Hong_Kong");
-    if (hkt.weekday !== "Sat" && hkt.weekday !== "Sun" && hkt.hour === 18 && hkt.minute <= 15) {
-      return "18:07 覆盤";
-    }
-
-    const ny = getZonedParts(now, "America/New_York");
-    if (ny.weekday !== "Sat" && ny.weekday !== "Sun" && ny.hour === 11 && ny.minute <= 15) {
-      return "美股盤中";
-    }
-
+  const ny = getZonedParts(now, "America/New_York");
+  if (ny.weekday === "Sat" || ny.weekday === "Sun") {
     return null;
   }
 
-  if (normalizedCron === CRON_47) {
-    const ny = getZonedParts(now, "America/New_York");
-    if (
-      ny.weekday !== "Sat" &&
-      ny.weekday !== "Sun" &&
-      ny.hour === 16 &&
-      ny.minute >= 40 &&
-      ny.minute <= 55
-    ) {
-      return "收市定稿";
-    }
-    return null;
+  if (ny.hour === 11 && ny.minute <= 15) {
+    return "美股盤中";
+  }
+
+  if (ny.hour === 16 && ny.minute >= 40 && ny.minute <= 55) {
+    return "收市定稿";
   }
 
   return null;
