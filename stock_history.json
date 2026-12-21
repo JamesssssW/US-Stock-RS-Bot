@@ -971,7 +971,7 @@
         "bucket": "early",
         "rs": 76,
         "price": 224.84,
-        "stop_price": 210.97
+        "stop_price": 210.86
       }
     ]
   },
@@ -1459,7 +1459,7 @@
         "bucket": "buy",
         "rs": 96,
         "price": 475.54,
-        "stop_price": 452.17
+        "stop_price": 452.16
       }
     ]
   },
@@ -1543,7 +1543,7 @@
         "bucket": "watch",
         "rs": 97,
         "price": 97.15,
-        "stop_price": 91.72
+        "stop_price": 91.7
       }
     ]
   },
@@ -1635,7 +1635,7 @@
       },
       {
         "date": "2026-12-18",
-        "rank": 9,
+        "rank": 10,
         "bucket": "early",
         "rs": 78,
         "price": 32.0,
@@ -1939,7 +1939,7 @@
       },
       {
         "date": "2026-12-18",
-        "rank": 4,
+        "rank": 6,
         "bucket": "early",
         "rs": 78,
         "price": 191.51,
@@ -2275,11 +2275,11 @@
       },
       {
         "date": "2026-12-18",
-        "rank": 2,
+        "rank": 3,
         "bucket": "early",
         "rs": 79,
         "price": 198.26,
-        "stop_price": 189.76
+        "stop_price": 189.75
       }
     ]
   },
@@ -2429,9 +2429,9 @@
         "date": "2026-12-18",
         "rank": 5,
         "bucket": "early",
-        "rs": 68,
+        "rs": 69,
         "price": 129.94,
-        "stop_price": 118.8
+        "stop_price": 118.74
       }
     ]
   },
@@ -2547,7 +2547,7 @@
       },
       {
         "date": "2026-12-18",
-        "rank": 3,
+        "rank": 4,
         "bucket": "early",
         "rs": 73,
         "price": 276.58,
@@ -2607,9 +2607,9 @@
     "records": [
       {
         "date": "2026-12-18",
-        "rank": 6,
+        "rank": 8,
         "bucket": "early",
-        "rs": 67,
+        "rs": 66,
         "price": 212.88,
         "stop_price": 199.28
       }
@@ -2619,11 +2619,23 @@
     "records": [
       {
         "date": "2026-12-18",
-        "rank": 8,
+        "rank": 9,
         "bucket": "early",
         "rs": 71,
         "price": 50.11,
         "stop_price": 47.93
+      }
+    ]
+  },
+  "SARO": {
+    "records": [
+      {
+        "date": "2026-12-18",
+        "rank": 2,
+        "bucket": "early",
+        "rs": 79,
+        "price": 28.78,
+        "stop_price": 27.14
       }
     ]
   }
