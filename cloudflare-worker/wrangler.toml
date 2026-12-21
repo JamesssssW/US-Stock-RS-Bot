@@ -1,21 +1,52 @@
-name = "us-stock-rs-scheduler"
+name = "us-market-scheduler"
 main = "src/index.js"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-21"
 keep_vars = true
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [vars]
 GITHUB_OWNER = "JamesssssW"
-GITHUB_REPO = "US-Stock-RS-Bot"
-GITHUB_WORKFLOW = "stock_rank.yml"
-GITHUB_REF = "main"
+US_RS_REPO = "US-Stock-RS-Bot"
+US_RS_WORKFLOW = "stock_rank.yml"
+US_RS_REF = "main"
+SECTOR_RS_REPO = "Sector-RS_Bot"
+SECTOR_RS_WORKFLOW = "sector_rs.yml"
+SECTOR_RS_REF = "main"
+US_EMA_REPO = "EMA-Cross-Scan"
+US_EMA_WORKFLOW_1H = "ema_alert_1h.yml"
+US_EMA_WORKFLOW_1D = "ema_alert_1d.yml"
+US_EMA_WORKFLOW_BACKTEST = "weekly_backtest.yml"
+US_EMA_REF = "main"
+US_EMA_BACKTEST_LOOKBACK_DAYS = "90"
+US_BRIEF_REPO = "us-market-brief-bot"
+US_BRIEF_WORKFLOW_PREMARKET = "premarket.yml"
+US_BRIEF_WORKFLOW_AFTERMARKET = "aftermarket.yml"
+US_BRIEF_WORKFLOW_WATCHLIST = "watchlist-stock.yml"
+US_BRIEF_REF = "main"
+US_BRIEF_INCLUDE_SOURCES = "true"
 
-# 僅使用 1 個 Cron Trigger（配合 Sector-RS_Bot 的 2 個，合計 3 個，低於 Cloudflare 免費版上限 5 個）
-# 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-fri 最明確無歧義
+# 美股統一排程 Worker（僅使用 1 個 Cron Trigger；搭配 hk-market-scheduler 合計 2 / 5）
+# 自動依 Asia/Hong_Kong、America/New_York（自動冬／夏令）與 UTC 精準分流：
+# - 週一至五 HKT 17:50 (09:50Z)      → US-Stock-RS-Bot + Sector-RS_Bot (17:50 覆盤)
+# - 週一至五 NY  09:00 (13/14:00Z)   → us-market-brief-bot / premarket.yml (美股盤前)
+# - 週一至五 NY  09:30-16:30 每小時  → EMA-Cross-Scan / ema_alert_1h.yml (1H 掃描)
+# - 週一至五 NY  09:40/11:40/16:40   → US-Stock-RS-Bot + Sector-RS_Bot (開市/午盤/收市定稿)
+# - 週一至五 NY  16:35 (20/21:35Z)   → EMA-Cross-Scan / ema_alert_1d.yml (1D 收市掃描)
+# - 週一至五 UTC 22:07 (HKT 次日06:07) → us-market-brief-bot / aftermarket.yml (美股盤後+指數)
+# - 週一至五 UTC 22:37 (HKT 次日06:37) → us-market-brief-bot / watchlist-stock.yml (Watchlist)
+# - 週六     UTC 02:00 (HKT 10:00)   → EMA-Cross-Scan / weekly_backtest.yml (美股週末回測)
+# 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-sat 最明確無歧義
 [triggers]
 crons = [
-  "40,50 9,13-16,20-21 * * mon-fri", # 09:50 UTC = HKT 17:50 覆盤；13/14:40 = NY 09:40 開市；15/16:40 = NY 11:40 午盤；20/21:40 = NY 16:40 收市
+  "0,7,30,35,37,40,50 2,9,13-22 * * mon-sat",
 ]
 
 # 請透過 Cloudflare Dashboard 或 `wrangler secret put` 設定以下機密變數：
-# - GITHUB_TOKEN        (必填) Fine-grained PAT，需包含此 repo 的 Actions: Read and write
-# - DISCORD_WEBHOOK_URL (選填) 呼叫 GitHub API 失敗時發送告警到 Discord
+# - GITHUB_TOKEN          (必填) Fine-grained PAT，需包含 US-Stock-RS-Bot、Sector-RS_Bot、EMA-Cross-Scan、us-market-brief-bot 的 Actions: Read and write
+# - DISCORD_WEBHOOK_URL   (選填) 呼叫 GitHub API 失敗時發送告警到 Discord
+# - DISCORD_WEBHOOK_URL_2 (選填) 第 2 條失敗告警 Discord Webhook
