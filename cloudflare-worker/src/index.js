@@ -1,3 +1,9 @@
+const NY_RS_SLOTS = {
+  9: "美股開市",
+  11: "美股午盤",
+  16: "收市定稿",
+};
+
 function getZonedParts(date, timeZone) {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -19,38 +25,165 @@ function getZonedParts(date, timeZone) {
   };
 }
 
+function isWeekday(weekday) {
+  return weekday !== "Sat" && weekday !== "Sun";
+}
+
+function isTruthy(value, defaultValue = true) {
+  if (value === undefined || value === null || String(value).trim() === "") {
+    return defaultValue;
+  }
+  return String(value).trim().toLowerCase() === "true";
+}
+
 /**
- * 根據當前香港／紐約時間判斷是否處於目標排程時段，並回傳對應的 session_label。
- * 不依賴固定 Cron 字串格式，若非目標時段（例如冬／夏令切換後多餘的小時或分鐘），回傳 null 略過。
+ * 根據當前香港、紐約（自動冬／夏令）與 UTC 時間決定今輪 Cron 應觸發的美股 Workflow 清單。
+ * 配合單一 Cron（0,7,30,35,37,40,50 2,9,13-22 * * mon-sat）運作，各時段分鐘窗口嚴格隔離無重疊。
  */
-export function resolveSessionLabel(_cron, now = new Date()) {
+export function resolveScheduledTargets(env = {}, now = new Date()) {
+  const owner = env.GITHUB_OWNER || "JamesssssW";
+  const targets = [];
+
   const hkt = getZonedParts(now, "Asia/Hong_Kong");
-  if (hkt.weekday !== "Sat" && hkt.weekday !== "Sun" && hkt.hour === 17 && hkt.minute >= 45) {
-    return "17:50 覆盤";
-  }
-
   const ny = getZonedParts(now, "America/New_York");
-  if (ny.weekday === "Sat" || ny.weekday === "Sun") {
-    return null;
+  const utc = getZonedParts(now, "UTC");
+
+  // 1. 週一至五 HKT 17:50 (09:50 UTC)：US-Stock-RS-Bot + Sector-RS_Bot 傍晚覆盤
+  if (isWeekday(hkt.weekday) && hkt.hour === 17 && hkt.minute >= 48 && hkt.minute <= 55) {
+    targets.push(
+      {
+        label: "US-Stock-RS-Bot (17:50 覆盤)",
+        owner: env.US_RS_OWNER || owner,
+        repo: env.US_RS_REPO || env.GITHUB_REPO || "US-Stock-RS-Bot",
+        workflow: env.US_RS_WORKFLOW || env.GITHUB_WORKFLOW || "stock_rank.yml",
+        ref: env.US_RS_REF || env.GITHUB_REF || "main",
+        inputs: { session_label: "17:50 覆盤" },
+      },
+      {
+        label: "Sector-RS_Bot (17:50 覆盤)",
+        owner: env.SECTOR_RS_OWNER || owner,
+        repo: env.SECTOR_RS_REPO || "Sector-RS_Bot",
+        workflow: env.SECTOR_RS_WORKFLOW || "sector_rs.yml",
+        ref: env.SECTOR_RS_REF || "main",
+        inputs: { session_label: "17:50 覆盤" },
+      }
+    );
   }
 
-  if (ny.minute < 35 || ny.minute > 45) {
-    return null;
+  // 2. 週一至五 美東盤前／盤中／收市時段（自動冬／夏令）
+  if (isWeekday(ny.weekday)) {
+    // NY 09:00：美股盤前速報
+    if (ny.hour === 9 && ny.minute >= 0 && ny.minute <= 5) {
+      const includeSources = isTruthy(env.US_BRIEF_INCLUDE_SOURCES, true);
+      targets.push({
+        label: "us-market-brief-bot 美股盤前 (NY 09:00)",
+        owner: env.US_BRIEF_OWNER || owner,
+        repo: env.US_BRIEF_REPO || "us-market-brief-bot",
+        workflow: env.US_BRIEF_WORKFLOW_PREMARKET || "premarket.yml",
+        ref: env.US_BRIEF_REF || "main",
+        inputs: {
+          dry_run: "false",
+          force: "false",
+          include_sources: includeSources ? "true" : "false",
+        },
+      });
+    }
+
+    // NY 09:30–16:30（每小時 :30，窗口 28..33）：EMA-Cross-Scan 1H
+    if (ny.hour >= 9 && ny.hour <= 16 && ny.minute >= 28 && ny.minute <= 33) {
+      targets.push({
+        label: `EMA-Cross-Scan 1H (NY ${String(ny.hour).padStart(2, "0")}:30)`,
+        owner: env.US_EMA_OWNER || owner,
+        repo: env.US_EMA_REPO || "EMA-Cross-Scan",
+        workflow: env.US_EMA_WORKFLOW_1H || "ema_alert_1h.yml",
+        ref: env.US_EMA_REF || "main",
+        inputs: { force_send: "false" },
+      });
+    }
+
+    // NY 16:35（窗口 34..36，與 :30 及 :37 嚴格區隔）：EMA-Cross-Scan 1D
+    if (ny.hour === 16 && ny.minute >= 34 && ny.minute <= 36) {
+      targets.push({
+        label: "EMA-Cross-Scan 1D 收市 (NY 16:35)",
+        owner: env.US_EMA_OWNER || owner,
+        repo: env.US_EMA_REPO || "EMA-Cross-Scan",
+        workflow: env.US_EMA_WORKFLOW_1D || "ema_alert_1d.yml",
+        ref: env.US_EMA_REF || "main",
+        inputs: { force_send: "false" },
+      });
+    }
+
+    // NY 09:40 / 11:40 / 16:40（窗口 39..44，避開 :37）：US-Stock-RS-Bot + Sector-RS_Bot
+    if (ny.minute >= 39 && ny.minute <= 44 && NY_RS_SLOTS[ny.hour]) {
+      const sessionLabel = NY_RS_SLOTS[ny.hour];
+      targets.push(
+        {
+          label: `US-Stock-RS-Bot (${sessionLabel})`,
+          owner: env.US_RS_OWNER || owner,
+          repo: env.US_RS_REPO || env.GITHUB_REPO || "US-Stock-RS-Bot",
+          workflow: env.US_RS_WORKFLOW || env.GITHUB_WORKFLOW || "stock_rank.yml",
+          ref: env.US_RS_REF || env.GITHUB_REF || "main",
+          inputs: { session_label: sessionLabel },
+        },
+        {
+          label: `Sector-RS_Bot (${sessionLabel})`,
+          owner: env.SECTOR_RS_OWNER || owner,
+          repo: env.SECTOR_RS_REPO || "Sector-RS_Bot",
+          workflow: env.SECTOR_RS_WORKFLOW || "sector_rs.yml",
+          ref: env.SECTOR_RS_REF || "main",
+          inputs: { session_label: sessionLabel },
+        }
+      );
+    }
   }
 
-  if (ny.hour === 9) {
-    return "美股開市";
+  // 3. 週一至五 UTC 22:07 / 22:37（HKT 次日 06:07 / 06:37）：美股盤後速報與 Watchlist
+  if (isWeekday(utc.weekday) && utc.hour === 22) {
+    if (utc.minute >= 5 && utc.minute <= 12) {
+      targets.push({
+        label: "us-market-brief-bot 美股盤後+指數 (UTC 22:07)",
+        owner: env.US_BRIEF_OWNER || owner,
+        repo: env.US_BRIEF_REPO || "us-market-brief-bot",
+        workflow: env.US_BRIEF_WORKFLOW_AFTERMARKET || "aftermarket.yml",
+        ref: env.US_BRIEF_REF || "main",
+        inputs: {
+          dry_run: "false",
+          force: "false",
+          index_mode: "daily",
+        },
+      });
+    }
+
+    if (utc.minute >= 36 && utc.minute <= 38) {
+      targets.push({
+        label: "us-market-brief-bot Watchlist (UTC 22:37)",
+        owner: env.US_BRIEF_OWNER || owner,
+        repo: env.US_BRIEF_REPO || "us-market-brief-bot",
+        workflow: env.US_BRIEF_WORKFLOW_WATCHLIST || "watchlist-stock.yml",
+        ref: env.US_BRIEF_REF || "main",
+        inputs: {
+          dry_run: "false",
+          force: "false",
+        },
+      });
+    }
   }
 
-  if (ny.hour === 11) {
-    return "美股午盤";
+  // 4. 週六 UTC 02:00（HKT 週六 10:00 AM）：EMA-Cross-Scan 週末 1D 回測
+  if (utc.weekday === "Sat" && utc.hour === 2 && utc.minute >= 0 && utc.minute <= 5) {
+    targets.push({
+      label: "EMA-Cross-Scan 週末回測 (UTC Sat 02:00)",
+      owner: env.US_EMA_OWNER || owner,
+      repo: env.US_EMA_REPO || "EMA-Cross-Scan",
+      workflow: env.US_EMA_WORKFLOW_BACKTEST || "weekly_backtest.yml",
+      ref: env.US_EMA_REF || "main",
+      inputs: {
+        lookback_days: String(env.US_EMA_BACKTEST_LOOKBACK_DAYS || "90"),
+      },
+    });
   }
 
-  if (ny.hour === 16) {
-    return "收市定稿";
-  }
-
-  return null;
+  return targets;
 }
 
 async function notifyDiscordError(env, message) {
@@ -79,38 +212,26 @@ async function notifyDiscordError(env, message) {
           body: JSON.stringify({ content: message }),
         });
       } catch (err) {
-        console.error("Failed to send Discord error alert:", err);
+        console.error(JSON.stringify({ event: "discord_alert_error", error: String(err) }));
       }
     })
   );
 }
 
-async function dispatchGitHubWorkflow(env, sessionLabel) {
-  const owner = env.GITHUB_OWNER || "JamesssssW";
-  const repo = env.GITHUB_REPO || "US-Stock-RS-Bot";
-  const workflow = env.GITHUB_WORKFLOW || "stock_rank.yml";
-  const ref = env.GITHUB_REF || "main";
-  const token = (env.GITHUB_TOKEN || "").trim();
-
-  if (!token) {
-    throw new Error("Missing GITHUB_TOKEN secret in Cloudflare Worker.");
-  }
-
-  const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;
+async function dispatchGitHubWorkflow(token, target) {
+  const url = `https://api.github.com/repos/${target.owner}/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
   const resp = await fetch(url, {
     method: "POST",
     headers: {
       "Accept": "application/vnd.github+json",
       "Authorization": `Bearer ${token}`,
-      "User-Agent": "US-Stock-RS-Bot-Cloudflare-Scheduler",
+      "User-Agent": "us-market-scheduler-cf-worker",
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      ref,
-      inputs: {
-        session_label: sessionLabel,
-      },
+      ref: target.ref,
+      inputs: target.inputs,
     }),
   });
 
@@ -121,9 +242,18 @@ async function dispatchGitHubWorkflow(env, sessionLabel) {
 }
 
 export default {
-  async fetch() {
+  async fetch(_request, env) {
     return new Response(
-      JSON.stringify({ ok: true, service: "us-stock-rs-scheduler" }),
+      JSON.stringify({
+        ok: true,
+        service: "us-market-scheduler",
+        repos: [
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_RS_REPO || "US-Stock-RS-Bot"}`,
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.SECTOR_RS_REPO || "Sector-RS_Bot"}`,
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_EMA_REPO || "EMA-Cross-Scan"}`,
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_BRIEF_REPO || "us-market-brief-bot"}`,
+        ],
+      }),
       {
         status: 200,
         headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -133,28 +263,85 @@ export default {
 
   async scheduled(controller, env) {
     const now = new Date(controller.scheduledTime || Date.now());
-    const sessionLabel = resolveSessionLabel(controller.cron, now);
+    const targets = resolveScheduledTargets(env, now);
 
-    if (!sessionLabel) {
-      console.log(`Skipped cron="${controller.cron}" at ${now.toISOString()} (outside target slots).`);
+    if (targets.length === 0) {
+      console.log(
+        JSON.stringify({
+          event: "cron_skipped",
+          service: "us-market-scheduler",
+          cron: controller.cron,
+          at: now.toISOString(),
+        })
+      );
       return;
     }
 
-    console.log(`Dispatching workflow for "${sessionLabel}" (cron="${controller.cron}") at ${now.toISOString()}`);
-
-    try {
-      await dispatchGitHubWorkflow(env, sessionLabel);
-      console.log(`Successfully dispatched GitHub workflow for "${sessionLabel}".`);
-    } catch (err) {
-      console.error("Workflow dispatch failed:", err);
+    const token = (env.GITHUB_TOKEN || "").trim();
+    if (!token) {
+      const err = new Error("Missing GITHUB_TOKEN secret in Cloudflare Worker.");
       const alertText = [
-        "🚨 **US-Stock-RS-Bot 外部排程觸發失敗**",
-        `時段：\`${sessionLabel}\`（Cron：\`${controller.cron}\`）`,
+        "🚨 **us-market-scheduler 外部排程觸發失敗**",
+        `Cron：\`${controller.cron}\``,
         `錯誤：\`${err.message}\``,
-        "請檢查 Cloudflare Worker 的 `GITHUB_TOKEN` 權限或有效期。",
+        "請檢查 Cloudflare Worker 的 `GITHUB_TOKEN` 設定。",
       ].join("\n");
       await notifyDiscordError(env, alertText);
       throw err;
+    }
+
+    console.log(
+      JSON.stringify({
+        event: "dispatch_start",
+        service: "us-market-scheduler",
+        cron: controller.cron,
+        at: now.toISOString(),
+        targets: targets.map((t) => `${t.owner}/${t.repo}/${t.workflow}`),
+      })
+    );
+
+    const results = await Promise.allSettled(
+      targets.map(async (target) => {
+        await dispatchGitHubWorkflow(token, target);
+        console.log(
+          JSON.stringify({
+            event: "dispatch_success",
+            label: target.label,
+            repo: `${target.owner}/${target.repo}`,
+            workflow: target.workflow,
+          })
+        );
+        return target;
+      })
+    );
+
+    const failures = [];
+    results.forEach((res, idx) => {
+      if (res.status === "rejected") {
+        const target = targets[idx];
+        const reason = res.reason instanceof Error ? res.reason.message : String(res.reason);
+        console.error(
+          JSON.stringify({
+            event: "dispatch_failure",
+            label: target.label,
+            repo: `${target.owner}/${target.repo}`,
+            workflow: target.workflow,
+            error: reason,
+          })
+        );
+        failures.push(`- **${target.label}** (\`${target.owner}/${target.repo}\` / \`${target.workflow}\`): \`${reason}\``);
+      }
+    });
+
+    if (failures.length > 0) {
+      const alertText = [
+        "🚨 **us-market-scheduler 外部排程觸發失敗**",
+        `Cron：\`${controller.cron}\``,
+        ...failures,
+        "請檢查 Cloudflare Worker 的 `GITHUB_TOKEN` 是否已授權上述 Repo 的 `Actions: Read and write` 權限。",
+      ].join("\n");
+      await notifyDiscordError(env, alertText);
+      throw new Error(`Failed to dispatch ${failures.length}/${targets.length} workflow(s).`);
     }
   },
 };
