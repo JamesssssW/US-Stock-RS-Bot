@@ -2995,7 +2995,7 @@
       },
       {
         "date": "2026-12-21",
-        "rank": 7,
+        "rank": 6,
         "bucket": "early",
         "rs": 73,
         "price": 50.18,
@@ -3059,9 +3059,9 @@
     "records": [
       {
         "date": "2026-12-21",
-        "rank": 5,
+        "rank": 8,
         "bucket": "early",
-        "rs": 68,
+        "rs": 67,
         "price": 156.83,
         "stop_price": 134.42
       }
@@ -3071,7 +3071,7 @@
     "records": [
       {
         "date": "2026-12-21",
-        "rank": 6,
+        "rank": 5,
         "bucket": "early",
         "rs": 72,
         "price": 296.92,
@@ -3115,7 +3115,7 @@
     "records": [
       {
         "date": "2026-12-21",
-        "rank": 8,
+        "rank": 7,
         "bucket": "early",
         "rs": 73,
         "price": 20.34,
