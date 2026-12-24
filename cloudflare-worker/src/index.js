@@ -135,6 +135,51 @@ export function resolveScheduledTargets(env = {}, now = new Date()) {
         }
       );
     }
+
+    // NY 08:15, 08:45, 09:15（窗口 14..17, 44..47）：US-Volume-Anomaly-Bot 盤前異動
+    if (
+      (ny.hour === 8 &&
+        ((ny.minute >= 14 && ny.minute <= 17) || (ny.minute >= 44 && ny.minute <= 47))) ||
+      (ny.hour === 9 && ny.minute >= 14 && ny.minute <= 17)
+    ) {
+      targets.push({
+        label: `US-Volume-Anomaly-Bot 盤前 (NY ${String(ny.hour).padStart(2, "0")}:${String(ny.minute).padStart(2, "0")})`,
+        owner: env.US_VOL_OWNER || owner,
+        repo: env.US_VOL_REPO || "US-Volume-Anomaly-Bot",
+        workflow: env.US_VOL_WORKFLOW || "volume_scan.yml",
+        ref: env.US_VOL_REF || "main",
+        inputs: { mode: "premarket", force_send: "false", dry_run: "false" },
+      });
+    }
+
+    // NY 09:45–15:45（每 30 分鐘 :15/:45，窗口 14..17 與 45..48，避開 :40 RS-Bot）：盤中量能雷達
+    const isVolIntradaySlot =
+      (ny.hour === 9 && ny.minute >= 45 && ny.minute <= 48) ||
+      (ny.hour >= 10 &&
+        ny.hour <= 15 &&
+        ((ny.minute >= 14 && ny.minute <= 17) || (ny.minute >= 45 && ny.minute <= 48)));
+    if (isVolIntradaySlot) {
+      targets.push({
+        label: `US-Volume-Anomaly-Bot 盤中雷達 (NY ${String(ny.hour).padStart(2, "0")}:${String(ny.minute).padStart(2, "0")})`,
+        owner: env.US_VOL_OWNER || owner,
+        repo: env.US_VOL_REPO || "US-Volume-Anomaly-Bot",
+        workflow: env.US_VOL_WORKFLOW || "volume_scan.yml",
+        ref: env.US_VOL_REF || "main",
+        inputs: { mode: "intraday", force_send: "false", dry_run: "false" },
+      });
+    }
+
+    // NY 16:15（窗口 14..17，避開 16:30 EMA-1H / 16:35 EMA-1D / 16:40 RS-Bot）：收市量能定稿
+    if (ny.hour === 16 && ny.minute >= 14 && ny.minute <= 17) {
+      targets.push({
+        label: "US-Volume-Anomaly-Bot 收市定稿 (NY 16:15)",
+        owner: env.US_VOL_OWNER || owner,
+        repo: env.US_VOL_REPO || "US-Volume-Anomaly-Bot",
+        workflow: env.US_VOL_WORKFLOW || "volume_scan.yml",
+        ref: env.US_VOL_REF || "main",
+        inputs: { mode: "close", force_send: "false", dry_run: "false" },
+      });
+    }
   }
 
   // 3. 週一至五 UTC 22:07 / 22:37（HKT 次日 06:07 / 06:37）：美股盤後速報與 Watchlist
@@ -252,6 +297,7 @@ export default {
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.SECTOR_RS_REPO || "Sector-RS_Bot"}`,
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_EMA_REPO || "EMA-Cross-Scan"}`,
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_BRIEF_REPO || "us-market-brief-bot"}`,
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_VOL_REPO || "US-Volume-Anomaly-Bot"}`,
         ],
       }),
       {
