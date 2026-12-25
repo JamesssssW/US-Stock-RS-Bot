@@ -152,9 +152,10 @@ export function resolveScheduledTargets(env = {}, now = new Date()) {
       });
     }
 
-    // NY 09:45–15:45（每 30 分鐘 :15/:45，窗口 14..17 與 45..48，避開 :40 RS-Bot）：盤中量能雷達
+    // NY 09:45 (頭15m)、10:00 (頭30m) 及 10:15–15:45 每 30 分鐘（:15/:45，避開 :40 RS-Bot）：盤中量能雷達
     const isVolIntradaySlot =
       (ny.hour === 9 && ny.minute >= 45 && ny.minute <= 48) ||
+      (ny.hour === 10 && ny.minute >= 0 && ny.minute <= 5) ||
       (ny.hour >= 10 &&
         ny.hour <= 15 &&
         ((ny.minute >= 14 && ny.minute <= 17) || (ny.minute >= 45 && ny.minute <= 48)));
