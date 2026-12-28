@@ -32,9 +32,13 @@ US_BRIEF_INCLUDE_SOURCES = "true"
 US_VOL_REPO = "US-Volume-Anomaly-Bot"
 US_VOL_WORKFLOW = "volume_scan.yml"
 US_VOL_REF = "main"
+US_EVENT_RADAR_REPO = "US-Event-Radar"
+US_EVENT_RADAR_WORKFLOW = "event_radar.yml"
+US_EVENT_RADAR_REF = "main"
 
 # 美股統一排程 Worker（僅使用 1 個 Cron Trigger；搭配 hk-market-scheduler 合計 2 / 5）
 # 自動依 Asia/Hong_Kong、America/New_York（自動冬／夏令）與 UTC 精準分流：
+# - 每日（含六、日）HKT 17:30 (09:30Z) → US-Event-Radar / event_radar.yml (美股事件雷達)
 # - 週一至五 HKT 17:50 (09:50Z)      → US-Stock-RS-Bot + Sector-RS_Bot (17:50 覆盤)
 # - 週一至五 NY  08:15/08:45/09:15   → US-Volume-Anomaly-Bot (盤前量能異動)
 # - 週一至五 NY  09:00 (13/14:00Z)   → us-market-brief-bot / premarket.yml (美股盤前)
@@ -46,13 +50,13 @@ US_VOL_REF = "main"
 # - 週一至五 UTC 22:07 (HKT 次日06:07) → us-market-brief-bot / aftermarket.yml (美股盤後+指數)
 # - 週一至五 UTC 22:37 (HKT 次日06:37) → us-market-brief-bot / watchlist-stock.yml (Watchlist)
 # - 週六     UTC 02:00 (HKT 10:00)   → EMA-Cross-Scan / weekly_backtest.yml (美股週末回測)
-# 注意：Cloudflare Cron 星期語法為 1=SUN..7=SAT，使用 mon-sat 最明確無歧義
+# 注意：使用 * 每日觸發（含星期六、日），各目標在程式內分別以 isWeekday / 星期條件精準控管
 [triggers]
 crons = [
-  "0,7,15,30,35,37,40,45,50 2,9,12-22 * * mon-sat",
+  "0,7,15,30,35,37,40,45,50 2,9,12-22 * * *",
 ]
 
 # 請透過 Cloudflare Dashboard 或 `wrangler secret put` 設定以下機密變數：
-# - GITHUB_TOKEN          (必填) Fine-grained PAT，需包含 US-Stock-RS-Bot、Sector-RS_Bot、EMA-Cross-Scan、us-market-brief-bot、US-Volume-Anomaly-Bot 的 Actions: Read and write
+# - GITHUB_TOKEN          (必填) Fine-grained PAT，需包含 US-Stock-RS-Bot、Sector-RS_Bot、EMA-Cross-Scan、us-market-brief-bot、US-Volume-Anomaly-Bot、US-Event-Radar 的 Actions: Read and write
 # - DISCORD_WEBHOOK_URL   (選填) 呼叫 GitHub API 失敗時發送告警到 Discord
 # - DISCORD_WEBHOOK_URL_2 (選填) 第 2 條失敗告警 Discord Webhook

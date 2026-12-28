@@ -38,7 +38,7 @@ function isTruthy(value, defaultValue = true) {
 
 /**
  * 根據當前香港、紐約（自動冬／夏令）與 UTC 時間決定今輪 Cron 應觸發的美股 Workflow 清單。
- * 配合單一 Cron（0,7,30,35,37,40,50 2,9,13-22 * * mon-sat）運作，各時段分鐘窗口嚴格隔離無重疊。
+ * 配合單一 Cron（0,7,15,30,35,37,40,45,50 2,9,12-22 * * *）運作，各時段分鐘窗口嚴格隔離無重疊。
  */
 export function resolveScheduledTargets(env = {}, now = new Date()) {
   const owner = env.GITHUB_OWNER || "JamesssssW";
@@ -48,7 +48,19 @@ export function resolveScheduledTargets(env = {}, now = new Date()) {
   const ny = getZonedParts(now, "America/New_York");
   const utc = getZonedParts(now, "UTC");
 
-  // 1. 週一至五 HKT 17:50 (09:50 UTC)：US-Stock-RS-Bot + Sector-RS_Bot 傍晚覆盤
+  // 1a. 每日（含星期六、日）HKT/澳門 17:30 (09:30 UTC)：US-Event-Radar 美股事件雷達
+  if (hkt.hour === 17 && hkt.minute >= 28 && hkt.minute <= 33) {
+    targets.push({
+      label: "US-Event-Radar (每日 17:30)",
+      owner: env.US_EVENT_RADAR_OWNER || owner,
+      repo: env.US_EVENT_RADAR_REPO || "US-Event-Radar",
+      workflow: env.US_EVENT_RADAR_WORKFLOW || "event_radar.yml",
+      ref: env.US_EVENT_RADAR_REF || "main",
+      inputs: { dry_run: "false" },
+    });
+  }
+
+  // 1b. 週一至五 HKT 17:50 (09:50 UTC)：US-Stock-RS-Bot + Sector-RS_Bot 傍晚覆盤
   if (isWeekday(hkt.weekday) && hkt.hour === 17 && hkt.minute >= 48 && hkt.minute <= 55) {
     targets.push(
       {
@@ -299,6 +311,7 @@ export default {
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_EMA_REPO || "EMA-Cross-Scan"}`,
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_BRIEF_REPO || "us-market-brief-bot"}`,
           `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_VOL_REPO || "US-Volume-Anomaly-Bot"}`,
+          `${env.GITHUB_OWNER || "JamesssssW"}/${env.US_EVENT_RADAR_REPO || "US-Event-Radar"}`,
         ],
       }),
       {
