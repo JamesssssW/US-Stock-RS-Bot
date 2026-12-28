@@ -4,10 +4,11 @@
 
 ## 統管 Repo 與排程時間表（自動處理美東冬／夏令）
 
-單一 Cron：`0,7,15,30,35,37,40,45,50 2,9,12-22 * * mon-sat`
+單一 Cron：`0,7,15,30,35,37,40,45,50 2,9,12-22 * * *`
 
 | 時段 | 星期 | 目標 Repo | Workflow | 傳入參數 |
 |---|---|---|---|---|
+| **HKT 17:30** (`09:30Z`) | 每日（含六、日） | `US-Event-Radar` | `event_radar.yml` | `dry_run="false"` |
 | **HKT 17:50** (`09:50Z`) | 週一至五 | `US-Stock-RS-Bot`<br>`Sector-RS_Bot` | `stock_rank.yml`<br>`sector_rs.yml` | `session_label="17:50 覆盤"` |
 | **NY 08:15 / 08:45 / 09:15** | 週一至五 | `US-Volume-Anomaly-Bot` | `volume_scan.yml` | `mode="premarket"`, `force_send="false"`, `dry_run="false"` |
 | **NY 09:00** (`13/14:00Z`) | 週一至五 | `us-market-brief-bot` | `premarket.yml` | `dry_run=false`, `force=false`, `include_sources=true` |
@@ -24,12 +25,13 @@
 
 ## 第一步：設定 GitHub Fine-grained Token (`GITHUB_TOKEN`)
 1. 前往 GitHub：**Settings → Developer settings → Personal access tokens → Fine-grained tokens**。
-2. 編輯或新建 Token，在 **Repository access → Only select repositories** 同時勾選以下 **5 個美股 Repo**：
+2. 編輯或新建 Token，在 **Repository access → Only select repositories** 同時勾選以下 **6 個美股 Repo**：
    - `JamesssssW/US-Stock-RS-Bot`
    - `JamesssssW/Sector-RS_Bot`
    - `JamesssssW/EMA-Cross-Scan`
    - `JamesssssW/us-market-brief-bot`
    - `JamesssssW/US-Volume-Anomaly-Bot`
+   - `JamesssssW/US-Event-Radar`
 3. **Repository permissions**：將 **Actions** 設為 **Read and write**（其餘 No access）。
 
 ---
