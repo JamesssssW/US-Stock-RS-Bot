@@ -1888,6 +1888,14 @@
         "rs": 97,
         "price": 96.64,
         "stop_price": 91.32
+      },
+      {
+        "date": "2026-12-28",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 96,
+        "price": 96.16,
+        "stop_price": 91.4
       }
     ]
   },
@@ -2751,7 +2759,7 @@
         "bucket": "buy",
         "rs": 94,
         "price": 271.42,
-        "stop_price": 262.06
+        "stop_price": 262.05
       }
     ]
   },
@@ -3295,7 +3303,7 @@
         "bucket": "early",
         "rs": 76,
         "price": 281.79,
-        "stop_price": 265.2
+        "stop_price": 265.19
       }
     ]
   },
@@ -3355,7 +3363,7 @@
       },
       {
         "date": "2026-12-28",
-        "rank": 8,
+        "rank": 7,
         "bucket": "buy",
         "rs": 96,
         "price": 43.85,
@@ -3427,7 +3435,7 @@
         "bucket": "early",
         "rs": 76,
         "price": 225.37,
-        "stop_price": 213.4
+        "stop_price": 213.39
       }
     ]
   },
@@ -4047,7 +4055,7 @@
     "records": [
       {
         "date": "2026-12-28",
-        "rank": 9,
+        "rank": 8,
         "bucket": "buy",
         "rs": 94,
         "price": 188.68,
@@ -4059,7 +4067,7 @@
     "records": [
       {
         "date": "2026-12-28",
-        "rank": 10,
+        "rank": 9,
         "bucket": "buy",
         "rs": 96,
         "price": 44.58,
@@ -4112,6 +4120,30 @@
         "rs": 74,
         "price": 26.18,
         "stop_price": 23.64
+      }
+    ]
+  },
+  "CACI": {
+    "records": [
+      {
+        "date": "2026-12-28",
+        "rank": 9,
+        "bucket": "watch",
+        "rs": 87,
+        "price": 702.52,
+        "stop_price": 662.03
+      }
+    ]
+  },
+  "ALL": {
+    "records": [
+      {
+        "date": "2026-12-28",
+        "rank": 10,
+        "bucket": "watch",
+        "rs": 84,
+        "price": 263.74,
+        "stop_price": 252.69
       }
     ]
   }
