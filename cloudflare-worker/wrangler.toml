@@ -42,7 +42,7 @@ US_EVENT_RADAR_REF = "main"
 # - 週一至五 HKT 17:50 (09:50Z)      → US-Stock-RS-Bot + Sector-RS_Bot (17:50 覆盤)
 # - 週一至五 NY  08:15/08:45/09:15   → US-Volume-Anomaly-Bot (盤前量能異動)
 # - 週一至五 NY  09:00 (13/14:00Z)   → us-market-brief-bot / premarket.yml (美股盤前)
-# - 週一至五 NY  09:30-16:30 每小時  → EMA-Cross-Scan / ema_alert_1h.yml (1H 掃描)
+# - 週一至五 NY  10:30-15:30 每小時  → EMA-Cross-Scan / ema_alert_1h.yml (1H 盤中狙擊掃描)
 # - 週一至五 NY  09:40/11:40/16:40   → US-Stock-RS-Bot + Sector-RS_Bot (開市/午盤/收市定稿)
 # - 週一至五 NY  09:45/10:00 及 10:15-15:45 每30分 → US-Volume-Anomaly-Bot (頭15m/頭30m＋盤中量能雷達)
 # - 週一至五 NY  16:15 (20/21:15Z)   → US-Volume-Anomaly-Bot (收市量能定稿)

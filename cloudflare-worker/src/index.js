@@ -101,8 +101,8 @@ export function resolveScheduledTargets(env = {}, now = new Date()) {
       });
     }
 
-    // NY 09:30–16:30（每小時 :30，窗口 28..33）：EMA-Cross-Scan 1H
-    if (ny.hour >= 9 && ny.hour <= 16 && ny.minute >= 28 && ny.minute <= 33) {
+    // NY 10:30–15:30（每小時 :30，窗口 28..33）：EMA-Cross-Scan 1H 盤中狙擊掃描（移除開市 09:30 重複與 16:30 與 1D 重疊時段）
+    if (ny.hour >= 10 && ny.hour <= 15 && ny.minute >= 28 && ny.minute <= 33) {
       targets.push({
         label: `EMA-Cross-Scan 1H (NY ${String(ny.hour).padStart(2, "0")}:30)`,
         owner: env.US_EMA_OWNER || owner,
