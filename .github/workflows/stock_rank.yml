@@ -84,10 +84,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: 'pip'
 
       - name: Install Dependencies
@@ -101,10 +101,11 @@ jobs:
           DISCORD_WEBHOOK_URL_2: ${{ secrets.DISCORD_WEBHOOK_URL_2 }}
           DISCORD_WEBHOOK_URLS: ${{ secrets.DISCORD_WEBHOOK_URLS }}
           IS_INTRADAY_RUN: ${{ steps.session.outputs.is_intraday }}
+          SESSION_LABEL: ${{ steps.session.outputs.session_label }}
         run: python main.py
 
       - name: Commit and Push stock_history.json
-        if: steps.session.outputs.is_intraday != 'true'
+        if: steps.session.outputs.is_intraday != 'true' && steps.session.outputs.session_label == '收市定稿'
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
