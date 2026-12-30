@@ -193,7 +193,7 @@
         "bucket": "buy",
         "rs": 97,
         "price": 384.04,
-        "stop_price": 371.44
+        "stop_price": 371.45
       }
     ]
   },
@@ -421,7 +421,7 @@
         "bucket": "buy",
         "rs": 96,
         "price": 573.73,
-        "stop_price": 553.91
+        "stop_price": 553.86
       }
     ]
   },
@@ -731,7 +731,7 @@
         "bucket": "watch",
         "rs": 98,
         "price": 507.71,
-        "stop_price": 465.73
+        "stop_price": 465.71
       }
     ]
   },
@@ -915,7 +915,7 @@
         "bucket": "watch",
         "rs": 99,
         "price": 36.58,
-        "stop_price": 33.41
+        "stop_price": 33.4
       }
     ]
   },
@@ -1511,7 +1511,7 @@
         "bucket": "buy",
         "rs": 99,
         "price": 275.97,
-        "stop_price": 257.7
+        "stop_price": 257.68
       }
     ]
   },
@@ -1683,7 +1683,7 @@
       },
       {
         "date": "2026-12-29",
-        "rank": 9,
+        "rank": 10,
         "bucket": "watch",
         "rs": 84,
         "price": 135.64,
@@ -2288,6 +2288,14 @@
         "rs": 90,
         "price": 255.56,
         "stop_price": 245.13
+      },
+      {
+        "date": "2026-12-29",
+        "rank": 7,
+        "bucket": "watch",
+        "rs": 89,
+        "price": 263.08,
+        "stop_price": 253.74
       }
     ]
   },
@@ -3171,7 +3179,7 @@
         "bucket": "buy",
         "rs": 97,
         "price": 468.93,
-        "stop_price": 445.84
+        "stop_price": 445.81
       }
     ]
   },
@@ -3278,7 +3286,7 @@
         "rank": 5,
         "bucket": "buy",
         "rs": 97,
-        "price": 33.56,
+        "price": 33.57,
         "stop_price": 32.07
       }
     ]
@@ -3415,7 +3423,7 @@
         "bucket": "early",
         "rs": 78,
         "price": 284.51,
-        "stop_price": 268.61
+        "stop_price": 268.57
       }
     ]
   },
@@ -3763,7 +3771,7 @@
         "bucket": "early",
         "rs": 74,
         "price": 303.62,
-        "stop_price": 277.07
+        "stop_price": 277.06
       }
     ]
   },
@@ -4023,7 +4031,7 @@
       },
       {
         "date": "2026-12-29",
-        "rank": 8,
+        "rank": 9,
         "bucket": "watch",
         "rs": 84,
         "price": 232.72,
@@ -4159,7 +4167,7 @@
       },
       {
         "date": "2026-12-29",
-        "rank": 7,
+        "rank": 8,
         "bucket": "watch",
         "rs": 81,
         "price": 208.53,
@@ -4351,7 +4359,7 @@
         "bucket": "early",
         "rs": 74,
         "price": 26.01,
-        "stop_price": 23.58
+        "stop_price": 23.57
       }
     ]
   },
