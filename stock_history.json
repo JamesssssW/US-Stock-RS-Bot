@@ -60,6 +60,19 @@
         "rs": 95,
         "price": 311.02,
         "stop_price": 297.17
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 3,
+        "bucket": "watch",
+        "rs": 97,
+        "price": 317.76,
+        "stop_price": 306.1,
+        "stop_pct": 3.67,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLI",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -348,6 +361,19 @@
         "rank": 6,
         "bucket": "buy",
         "rs": 96
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 6,
+        "bucket": "watch",
+        "rs": 96,
+        "price": 663.6,
+        "stop_price": 641.27,
+        "stop_pct": 3.36,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLF",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -441,6 +467,19 @@
         "price": 203.85,
         "stop_price": 196.1,
         "stop_pct": 3.8,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLI",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 2,
+        "bucket": "buy",
+        "rs": 94,
+        "price": 203.53,
+        "stop_price": 196.04,
+        "stop_pct": 3.68,
         "setup_tag": "💎VCP+EMA21共振",
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLI",
@@ -621,6 +660,19 @@
         "rs": 97,
         "price": 33.27,
         "stop_price": 30.65
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 10,
+        "bucket": "watch",
+        "rs": 96,
+        "price": 32.75,
+        "stop_price": 31.32,
+        "stop_pct": 4.38,
+        "setup_tag": "⏳破EMA21觀察",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLF",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -755,6 +807,19 @@
         "stop_price": 479.9,
         "stop_pct": 8.23,
         "setup_tag": "⚠️乖離偏高(+2.7ATR)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 10,
+        "bucket": "buy",
+        "rs": 94,
+        "price": 514.17,
+        "stop_price": 470.84,
+        "stop_pct": 8.43,
+        "setup_tag": "🎯VCP相對縮量",
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -952,6 +1017,19 @@
         "stop_price": 35.8,
         "stop_pct": 9.17,
         "setup_tag": "⚠️乖離偏高(+3.8ATR)",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 2,
+        "bucket": "watch",
+        "rs": 99,
+        "price": 39.29,
+        "stop_price": 35.73,
+        "stop_pct": 9.06,
+        "setup_tag": "⚠️乖離偏高(+3.5ATR)",
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -1298,6 +1376,19 @@
         "stop_price": 217.69,
         "stop_pct": 4.89,
         "setup_tag": "🌱縮量蓄勢(1M+5%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLI",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 2,
+        "bucket": "early",
+        "rs": 73,
+        "price": 224.79,
+        "stop_price": 213.56,
+        "stop_pct": 4.99,
+        "setup_tag": "🌱起漲共振(1M+5%)",
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLI",
         "macro_mult": 0.25
@@ -1846,6 +1937,19 @@
         "rs": 94,
         "price": 428.69,
         "stop_price": 412.58
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 9,
+        "bucket": "watch",
+        "rs": 96,
+        "price": 434.24,
+        "stop_price": 420.05,
+        "stop_pct": 3.27,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLF",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -2292,6 +2396,19 @@
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLC",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 1,
+        "bucket": "buy",
+        "rs": 91,
+        "price": 33.68,
+        "stop_price": 32.19,
+        "stop_pct": 4.42,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -2484,6 +2601,19 @@
         "rs": 99,
         "price": 245.93,
         "stop_price": 226.59
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 8,
+        "bucket": "buy",
+        "rs": 99,
+        "price": 239.71,
+        "stop_price": 227.11,
+        "stop_pct": 5.26,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLY",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -2734,6 +2864,19 @@
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLC",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 7,
+        "bucket": "buy",
+        "rs": 98,
+        "price": 133.12,
+        "stop_price": 128.17,
+        "stop_pct": 3.72,
+        "setup_tag": "🎯VCP相對縮量",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -2806,6 +2949,19 @@
         "rs": 74,
         "price": 61.15,
         "stop_price": 57.66
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 5,
+        "bucket": "watch",
+        "rs": 88,
+        "price": 65.56,
+        "stop_price": 62.6,
+        "stop_pct": 4.52,
+        "setup_tag": "⚠️放量衝高回落(出貨警訊)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -3138,6 +3294,19 @@
         "rs": 78,
         "price": 27.1,
         "stop_price": 25.49
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 10,
+        "bucket": "early",
+        "rs": 76,
+        "price": 27.27,
+        "stop_price": 25.96,
+        "stop_pct": 4.82,
+        "setup_tag": "🌱動能抬頭(1M+9%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -3158,6 +3327,19 @@
         "rs": 71,
         "price": 37.06,
         "stop_price": 35.78
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 9,
+        "bucket": "early",
+        "rs": 69,
+        "price": 37.31,
+        "stop_price": 36.37,
+        "stop_pct": 2.51,
+        "setup_tag": "🌱回踩轉強(1M+5%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLRE",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -3380,6 +3562,19 @@
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLV",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 6,
+        "bucket": "buy",
+        "rs": 99,
+        "price": 1026.73,
+        "stop_price": 999.62,
+        "stop_pct": 2.64,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLV",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -3466,6 +3661,19 @@
         "stop_price": 183.95,
         "stop_pct": 7.27,
         "setup_tag": "⚠️乖離偏高(+2.9ATR)",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 1,
+        "bucket": "watch",
+        "rs": 95,
+        "price": 200.12,
+        "stop_price": 185.48,
+        "stop_pct": 7.32,
+        "setup_tag": "⚠️乖離偏高(+2.8ATR)",
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -3603,6 +3811,19 @@
         "stop_price": 269.97,
         "stop_pct": 5.47,
         "setup_tag": "🌱動能抬頭(1M+17%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 4,
+        "bucket": "early",
+        "rs": 67,
+        "price": 279.22,
+        "stop_price": 263.56,
+        "stop_pct": 5.61,
+        "setup_tag": "🌱回踩轉強(1M+15%)",
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -4017,6 +4238,19 @@
         "rs": 72,
         "price": 197.35,
         "stop_price": 187.77
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 8,
+        "bucket": "early",
+        "rs": 75,
+        "price": 196.63,
+        "stop_price": 187.75,
+        "stop_pct": 4.52,
+        "setup_tag": "🌱回踩轉強(1M+9%)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLV",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -4380,6 +4614,19 @@
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLK",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 5,
+        "bucket": "buy",
+        "rs": 89,
+        "price": 172.11,
+        "stop_price": 156.21,
+        "stop_pct": 9.24,
+        "setup_tag": "🎯VCP相對縮量",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -4554,6 +4801,19 @@
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 4,
+        "bucket": "buy",
+        "rs": 93,
+        "price": 186.96,
+        "stop_price": 174.71,
+        "stop_pct": 6.55,
+        "setup_tag": "🎯VCP相對縮量",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -4584,6 +4844,19 @@
         "stop_price": 41.56,
         "stop_pct": 5.08,
         "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 4,
+        "bucket": "watch",
+        "rs": 96,
+        "price": 43.35,
+        "stop_price": 41.28,
+        "stop_pct": 4.77,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -4708,6 +4981,19 @@
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLC",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 7,
+        "bucket": "early",
+        "rs": 72,
+        "price": 703.13,
+        "stop_price": 677.86,
+        "stop_pct": 3.59,
+        "setup_tag": "🌱回踩轉強(1M+10%)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -4721,6 +5007,19 @@
         "price": 82.49,
         "stop_price": 76.96,
         "stop_pct": 6.7,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 3,
+        "bucket": "buy",
+        "rs": 96,
+        "price": 82.63,
+        "stop_price": 77.27,
+        "stop_pct": 6.49,
         "setup_tag": "💎VCP+EMA21共振",
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
@@ -4776,6 +5075,19 @@
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLC",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 1,
+        "bucket": "early",
+        "rs": 79,
+        "price": 177.66,
+        "stop_price": 165.89,
+        "stop_pct": 6.62,
+        "setup_tag": "🌱動能抬頭(1M+23%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -4790,6 +5102,19 @@
         "stop_price": 361.53,
         "stop_pct": 8.17,
         "setup_tag": "🌱動能抬頭(1M+22%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLK",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 3,
+        "bucket": "early",
+        "rs": 67,
+        "price": 386.85,
+        "stop_price": 363.65,
+        "stop_pct": 6.0,
+        "setup_tag": "🌱動能抬頭(1M+15%)",
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLK",
         "macro_mult": 0.25
@@ -4809,6 +5134,87 @@
         "setup_tag": "🌱縮量蓄勢(1M+8%)",
         "style_tag": "🔥SEPA強攻",
         "sector_etf": "XLY",
+        "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 5,
+        "bucket": "early",
+        "rs": 76,
+        "price": 90.31,
+        "stop_price": 85.26,
+        "stop_pct": 5.59,
+        "setup_tag": "🌱縮量蓄勢(1M+8%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLY",
+        "macro_mult": 0.25
+      }
+    ]
+  },
+  "IDXX": {
+    "records": [
+      {
+        "date": "2026-12-31",
+        "rank": 9,
+        "bucket": "buy",
+        "rs": 93,
+        "price": 721.82,
+        "stop_price": 693.4,
+        "stop_pct": 3.94,
+        "setup_tag": "💎VCP+EMA21共振",
+        "style_tag": "💎雙棲龍頭",
+        "sector_etf": "XLV",
+        "macro_mult": 0.25
+      }
+    ]
+  },
+  "OMC": {
+    "records": [
+      {
+        "date": "2026-12-31",
+        "rank": 7,
+        "bucket": "watch",
+        "rs": 85,
+        "price": 89.82,
+        "stop_price": 85.68,
+        "stop_pct": 4.61,
+        "setup_tag": "⚠️放量衝高回落(出貨警訊)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLC",
+        "macro_mult": 0.25
+      }
+    ]
+  },
+  "MRSH": {
+    "records": [
+      {
+        "date": "2026-12-31",
+        "rank": 8,
+        "bucket": "watch",
+        "rs": 94,
+        "price": 211.67,
+        "stop_price": 204.01,
+        "stop_pct": 3.62,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLF",
+        "macro_mult": 0.25
+      }
+    ]
+  },
+  "RTX": {
+    "records": [
+      {
+        "date": "2026-12-31",
+        "rank": 6,
+        "bucket": "early",
+        "rs": 76,
+        "price": 207.66,
+        "stop_price": 200.09,
+        "stop_pct": 3.65,
+        "setup_tag": "🌱回踩轉強(1M+6%)",
+        "style_tag": "🔥SEPA強攻",
+        "sector_etf": "XLI",
         "macro_mult": 0.25
       }
     ]
