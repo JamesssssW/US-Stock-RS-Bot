@@ -364,12 +364,12 @@
       },
       {
         "date": "2026-12-31",
-        "rank": 6,
+        "rank": 7,
         "bucket": "watch",
         "rs": 96,
         "price": 663.6,
         "stop_price": 641.27,
-        "stop_pct": 3.36,
+        "stop_pct": 3.37,
         "setup_tag": "⚠️放量下跌(勿接刀)",
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLF",
@@ -660,19 +660,6 @@
         "rs": 97,
         "price": 33.27,
         "stop_price": 30.65
-      },
-      {
-        "date": "2026-12-31",
-        "rank": 10,
-        "bucket": "watch",
-        "rs": 96,
-        "price": 32.75,
-        "stop_price": 31.32,
-        "stop_pct": 4.38,
-        "setup_tag": "⏳破EMA21觀察",
-        "style_tag": "⚖️高Sharpe穩健",
-        "sector_etf": "XLF",
-        "macro_mult": 0.25
       }
     ]
   },
@@ -817,7 +804,7 @@
         "bucket": "buy",
         "rs": 94,
         "price": 514.17,
-        "stop_price": 470.84,
+        "stop_price": 470.85,
         "stop_pct": 8.43,
         "setup_tag": "🎯VCP相對縮量",
         "style_tag": "🔥SEPA強攻",
@@ -1028,7 +1015,7 @@
         "rs": 99,
         "price": 39.29,
         "stop_price": 35.73,
-        "stop_pct": 9.06,
+        "stop_pct": 9.07,
         "setup_tag": "⚠️乖離偏高(+3.5ATR)",
         "style_tag": "💎雙棲龍頭",
         "sector_etf": "XLK",
@@ -1741,6 +1728,19 @@
         "style_tag": "⚖️高Sharpe穩健",
         "sector_etf": "XLI",
         "macro_mult": 0.25
+      },
+      {
+        "date": "2026-12-31",
+        "rank": 6,
+        "bucket": "watch",
+        "rs": 93,
+        "price": 126.96,
+        "stop_price": 119.33,
+        "stop_pct": 6.01,
+        "setup_tag": "⚠️放量下跌(勿接刀)",
+        "style_tag": "⚖️高Sharpe穩健",
+        "sector_etf": "XLI",
+        "macro_mult": 0.25
       }
     ]
   },
@@ -1940,7 +1940,7 @@
       },
       {
         "date": "2026-12-31",
-        "rank": 9,
+        "rank": 10,
         "bucket": "watch",
         "rs": 96,
         "price": 434.24,
@@ -3300,8 +3300,8 @@
         "rank": 10,
         "bucket": "early",
         "rs": 76,
-        "price": 27.27,
-        "stop_price": 25.96,
+        "price": 27.28,
+        "stop_price": 25.97,
         "stop_pct": 4.82,
         "setup_tag": "🌱動能抬頭(1M+9%)",
         "style_tag": "🔥SEPA強攻",
@@ -5172,7 +5172,7 @@
     "records": [
       {
         "date": "2026-12-31",
-        "rank": 7,
+        "rank": 8,
         "bucket": "watch",
         "rs": 85,
         "price": 89.82,
@@ -5189,7 +5189,7 @@
     "records": [
       {
         "date": "2026-12-31",
-        "rank": 8,
+        "rank": 9,
         "bucket": "watch",
         "rs": 94,
         "price": 211.67,
